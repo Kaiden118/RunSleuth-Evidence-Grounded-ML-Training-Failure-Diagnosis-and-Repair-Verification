@@ -149,3 +149,13 @@ def test_codex_disables_ambient_context_and_file_tools(tmp_path):
 def test_review_is_frozen_only_at_auditor_stage():
     assert Path("src/runsleuth/claims_review.py") in claims_freeze.frozen_files()
     assert Path("src/runsleuth/claims_review.py") not in claims_freeze.writer_files()
+
+
+def test_manifest_edits_change_the_frozen_label_inputs(tmp_path):
+    manifest = tmp_path / claims_review.MANIFEST
+    with patch.object(claims_review, "REVIEW", tmp_path):
+        assert claims_freeze.label_inputs()["prepared_manifest_sha256"] is None
+        manifest.write_text('{"cases": []}', encoding="utf-8")
+        before = claims_freeze.label_inputs()["prepared_manifest_sha256"]
+        manifest.write_text('{"cases": ["altered"]}', encoding="utf-8")
+        assert claims_freeze.label_inputs()["prepared_manifest_sha256"] != before

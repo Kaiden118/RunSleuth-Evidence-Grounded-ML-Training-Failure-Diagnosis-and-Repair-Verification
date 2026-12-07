@@ -358,6 +358,11 @@ def label_inputs() -> dict[str, Any]:
         ),
         "human": [claims_labels.HUMAN_PROGRAMS, claims_labels.HUMAN_SEED],
         "execution": claims_review.execution_config(),
+        "prepared_manifest_sha256": (
+            file_sha256(claims_review.REVIEW / claims_review.MANIFEST)
+            if (claims_review.REVIEW / claims_review.MANIFEST).is_file()
+            else None
+        ),
     }
 
 

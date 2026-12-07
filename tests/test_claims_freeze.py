@@ -173,10 +173,10 @@ class GuardTests(unittest.TestCase):
         auditors = {auditor["auditor_name"] for auditor in claims_freeze.AUDITORS}
         self.assertEqual(auditors, {"gemini-4-neon", "claude-sonnet-5.5"})
         self.assertLessEqual(auditors, set(claims_analysis.VENDORS))
-        # Flash-Lite and Carbon share the primary auditor's vendor and count like the rest.
+        # Flash-Lite and Hydrogen share the primary auditor's vendor and count like the rest.
         primary = claims_analysis.VENDORS[claims_analysis.PRIMARY_AUDITOR]
         same = {name for name in writers if claims_analysis.VENDORS[name] == primary}
-        self.assertEqual(same, {"gemini-3.5-flash-lite", "gemini-4-carbon"})
+        self.assertEqual(same, {"gemini-3.5-flash-lite", "gemini-4-hydrogen"})
 
 
 class StepTests(unittest.TestCase):

@@ -44,6 +44,13 @@ MAX_RUNS = 10
 MAX_OUTPUT_TOKENS = 32000
 MAX_TEXT_REPLIES = 2
 MAX_ERROR_CHARACTERS = 1500
+# Texts a service sends back as an ordinary reply when it refuses the request itself (a
+# relay passed Google's block of its own account on this way); such a reply is an error
+# of the service, not the model's answer.
+PROVIDER_REFUSALS = (
+    "Request is blocked due to the account restrictions for Prohibited Use Policy "
+    "(PUP) violations.",
+)
 SHOWN_OUTPUT = 2000
 SHOWN_LOG_LINES = 6
 RUN_TIMEOUT = 300.0
@@ -372,6 +379,19 @@ def converse(
             record["served_models"].append(served)
         message = response.choices[0].message
         calls = list(getattr(message, "tool_calls", None) or [])
+        if not calls and (message.content or "").lstrip().startswith(PROVIDER_REFUSALS):
+            record["api_errors"].append(
+                {
+                    "type": "ProviderRefusal",
+                    "status_code": None,
+                    "message": (message.content or "")[:MAX_ERROR_CHARACTERS],
+                }
+            )
+            if len(record["api_errors"]) >= max_api_errors:
+                record["episode_status"] = "api_error"
+            else:
+                sleep(error_wait)
+            continue
         step = {
             "content": message.content or "",
             "tool_calls": [],

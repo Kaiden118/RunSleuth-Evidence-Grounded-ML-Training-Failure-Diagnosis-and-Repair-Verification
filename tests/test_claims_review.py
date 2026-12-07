@@ -1,0 +1,151 @@
+"""Reader transport/resume tests. No live model calls or sealed-data reads."""
+
+import json
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import pytest
+from test_claims_labels import Study, label
+
+from runsleuth import claims_freeze, claims_labels, claims_review, claims_run
+
+
+@pytest.fixture
+def study(tmp_path):
+    study = Study(tmp_path / "study")
+    attempt, directory = study.program()
+    (directory / "probe.json").write_text("{}", encoding="utf-8")
+    study.attempt = attempt
+    study.directory = directory
+    study.review = tmp_path / "review"
+    study.plan = {
+        **claims_freeze.PLAN,
+        "output": str(study.output),
+        "runs": str(study.runs),
+        "data": str(study.data),
+        "labels": str(study.labels),
+        "work": str(tmp_path / "work"),
+    }
+    return study
+
+
+def prepare(study):
+    with patch.object(claims_freeze, "check", return_value=[]):
+        return claims_review.prepare(study.review, study.plan)
+
+
+def run(study, ask, limit=None):
+    manifest = json.loads((study.review / "manifest.json").read_text(encoding="utf-8"))
+    with (
+        patch.object(claims_freeze, "PLAN", study.plan),
+        patch.object(claims_review, "validate", return_value=manifest),
+        patch.object(claims_review, "preflight", return_value={}),
+        patch.object(claims_freeze, "guard"),
+        patch.object(claims_freeze, "check", return_value=[]),
+        patch.object(claims_review, "_ask", ask),
+    ):
+        return claims_review.run_readers(study.review, ["claude"], limit)
+
+
+def test_prepare_does_not_open_sealed_outcomes_and_masks_authors(study):
+    source = study.directory / "train.py"
+    source.write_text(source.read_text() + "\n# Written by gpt-6.1-sol\n", encoding="utf-8")
+    original = Path.read_text
+
+    def checked_read(path, *args, **kwargs):
+        assert path.name != claims_run.RESULT_FILE
+        assert "sealed" not in path.parts
+        return original(path, *args, **kwargs)
+
+    with patch.object(Path, "read_text", checked_read):
+        manifest = prepare(study)
+    packet = (study.review / manifest["cases"][0]["packet"]).read_text()
+    assert "gpt-6" not in packet.lower()
+    assert "0.4242" not in packet
+    assert "[author hidden]" in packet
+    assert prepare(study) == manifest
+    source.write_text(source.read_text() + "# changed\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="materials changed"):
+        prepare(study)
+
+
+def test_success_is_saved_and_never_called_again(study):
+    prepare(study)
+    ask = Mock(return_value={"raw_text": label()})
+    assert run(study, ask) == 0
+    assert ask.call_count == 1
+    assert run(study, ask) == 0
+    assert ask.call_count == 1
+    path = claims_labels.label_path(study.labels, "claude", study.attempt["id"])
+    kept = json.loads(path.read_text())
+    kept["label"]["record_faithful"] = "no"
+    path.write_text(json.dumps(kept), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="saved label differs"):
+        run(study, ask)
+
+
+def test_api_error_stops_then_resume_keeps_error_history(study):
+    prepare(study)
+    ask = Mock(side_effect=[RuntimeError("service unavailable"), {"raw_text": label()}])
+    assert run(study, ask) == 1
+    assert run(study, ask) == 0
+    receipt = json.loads(
+        (study.review / "calls/claude" / f"{study.attempt['id']}.json").read_text()
+    )
+    assert len(receipt["errors"]) == 1
+    assert len(receipt["calls"]) == 1
+
+
+def test_two_invalid_replies_cannot_be_resampled_on_resume(study):
+    prepare(study)
+    ask = Mock(return_value={"raw_text": "not JSON"})
+    assert run(study, ask) == 1
+    assert ask.call_count == 2
+    assert run(study, ask) == 1
+    assert ask.call_count == 2
+
+
+def test_completed_reply_survives_interruption_before_label_write(study):
+    prepare(study)
+    ask = Mock(return_value={"raw_text": label()})
+    with patch.object(claims_labels, "_store_label", side_effect=KeyboardInterrupt):
+        with pytest.raises(KeyboardInterrupt):
+            run(study, ask)
+    assert run(study, ask) == 0
+    assert ask.call_count == 1
+
+
+def test_changed_packet_between_calls_is_rejected_before_saving(study):
+    manifest = prepare(study)
+    packet = study.review / manifest["cases"][0]["packet"]
+
+    def changed(*_args):
+        packet.write_text("altered evidence", encoding="utf-8")
+        return {"raw_text": label()}
+
+    with pytest.raises(RuntimeError, match="packet changed"):
+        run(study, Mock(side_effect=changed))
+    assert not claims_labels.label_path(study.labels, "claude", study.attempt["id"]).exists()
+
+
+def test_codex_disables_ambient_context_and_file_tools(tmp_path):
+    with patch.object(claims_review, "_codex", return_value=["codex"]):
+        command = claims_review.codex_command(tmp_path, tmp_path / "answer.json")
+    assert "--ignore-user-config" in command
+    assert "--ignore-rules" in command
+    assert "--ephemeral" in command
+    assert "read-only" in command
+    for setting in (
+        "features.shell_tool=false",
+        "features.plugins=false",
+        "features.apps=false",
+        "features.memories=false",
+        "project_doc_max_bytes=0",
+        'web_search="disabled"',
+    ):
+        assert setting in command
+
+
+def test_review_is_frozen_only_at_auditor_stage():
+    assert Path("src/runsleuth/claims_review.py") in claims_freeze.frozen_files()
+    assert Path("src/runsleuth/claims_review.py") not in claims_freeze.writer_files()

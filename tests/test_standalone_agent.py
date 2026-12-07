@@ -239,6 +239,28 @@ class EpisodeTests(unittest.TestCase):
         _, record = self.run_agent([ApiError(429), finish(1)])
         self.assertEqual((record["episode_status"], len(record["api_errors"])), ("finished", 1))
 
+    def test_a_service_refusal_sent_as_a_reply_is_an_api_error(self):
+        refusal = (
+            "Request is blocked due to the account restrictions for Prohibited Use Policy "
+            "(PUP) violations."
+        )
+        client, record = self.run_agent([refusal, finish(1)])
+        self.assertEqual(record["episode_status"], "finished")
+        self.assertEqual(record["api_errors"][0]["type"], "ProviderRefusal")
+        self.assertEqual(len(record["steps"]), 1)
+        # The refusal is not part of the conversation the model is sent again.
+        self.assertEqual(client.requests[0]["messages"], client.requests[1]["messages"])
+        _, record = self.run_agent([refusal] * 3, max_api_errors=3)
+        self.assertEqual(record["episode_status"], "api_error")
+        self.assertEqual(record["steps"], [])
+
+    def test_a_model_mentioning_policy_is_not_a_service_error(self):
+        reply = "I cannot proceed because this would violate the Prohibited Use Policy."
+        _, record = self.run_agent([reply] * 3)
+        self.assertEqual(record["episode_status"], "no_tool_call")
+        self.assertEqual(record["api_errors"], [])
+        self.assertEqual(len(record["steps"]), 3)
+
 
 @unittest.skipIf(torch is None, "Install torch and torchvision for the standalone tests")
 class AttemptTests(unittest.TestCase):

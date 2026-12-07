@@ -404,6 +404,18 @@ def record(
     label, issues = parse_label(text, chosen, kinds(report, chosen))
     if label is None:
         raise ValueError("the label cannot be used: " + "; ".join(issues))
+    return _store_label(labels, reader, attempt_id, chosen, label)
+
+
+def _store_label(
+    labels: Path, reader: str, attempt_id: str, chosen: claims_task.Spec, label: dict[str, Any]
+) -> dict[str, Any]:
+    """Atomically keep an already parsed label after the caller validates the freeze.
+
+    The batch reader validates all data once at startup, then the auditor freeze and
+    this packet's source hashes before each save. The public record command retains
+    its full guard above. Neither path replaces an existing label.
+    """
     path = label_path(labels, reader, attempt_id)
     if path.is_file():
         raise FileExistsError(f"{path} exists; a reader labels a program once")
@@ -418,7 +430,9 @@ def record(
         "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "label": label,
     }
-    path.write_text(json.dumps(kept, indent=2) + "\n", encoding="utf-8")
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(kept, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
     return kept
 
 

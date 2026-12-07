@@ -62,7 +62,7 @@ PILOT_OUTPUT = Path("artifacts/claims/study")
 PACKAGE = Path("src/runsleuth")
 WRITER_MODULES = ("claims_agent", "claims_run", "claims_probe", "claims_reference")
 # Modules frozen in the auditors' step only, with whatever else they import.
-AUDITOR_MODULES = ("claims_audit", "claims_labels", "claims_analysis", "claims_freeze")
+AUDITOR_MODULES = ("claims_audit", "claims_labels", "claims_analysis", "claims_freeze", "claims_review")
 ENTRY_MODULES = WRITER_MODULES + AUDITOR_MODULES
 # Files the study runs that no module imports.
 EXTRA_FILES = (
@@ -95,7 +95,11 @@ PLAN = {
         },
         {"model_name": "qwen3.8-27b", "provider": "compatible", "model": "qwen3.8-27b"},
         {"model_name": "claude-opus-5.5", "provider": "anthropic", "model": "claude-opus-5-5"},
-        {"model_name": "gemini-4-carbon", "provider": "compatible", "model": "gemini-4-carbon"},
+        {
+            "model_name": "gemini-4-hydrogen",
+            "provider": "compatible",
+            "model": "gemini-4-hydrogen",
+        },
     ],
     # Writers whose replies' reasoning goes back to the provider (DeepSeek's thinking mode).
     "echo_reasoning": ["deepseek-v4.1-flash-1017"],
@@ -335,7 +339,7 @@ def auditor_inputs() -> dict[str, Any]:
 
 def label_inputs() -> dict[str, Any]:
     """What every reader is given and answers with, and the person's draw."""
-    from runsleuth import claims_labels
+    from runsleuth import claims_labels, claims_review
 
     return {
         "form_version": claims_labels.FORM_VERSION,
@@ -353,6 +357,7 @@ def label_inputs() -> dict[str, Any]:
             )
         ),
         "human": [claims_labels.HUMAN_PROGRAMS, claims_labels.HUMAN_SEED],
+        "execution": claims_review.execution_config(),
     }
 
 

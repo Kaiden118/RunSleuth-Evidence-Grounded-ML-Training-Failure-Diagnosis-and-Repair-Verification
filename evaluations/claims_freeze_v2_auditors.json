@@ -1,0 +1,262 @@
+{
+  "frozen_at": "2026-12-07T05:32:34+00:00",
+  "commit": "c23a8bef5fca4c9fbfbf1a2655ab71cb07689ea5",
+  "schema_version": 3,
+  "task": "claims_freeze",
+  "stage": "auditors",
+  "plan": {
+    "writers": [
+      {
+        "model_name": "gemini-3.5-flash-lite",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite"
+      },
+      {
+        "model_name": "gpt-6.2-sol",
+        "provider": "compatible",
+        "model": "gpt-6.2-sol"
+      },
+      {
+        "model_name": "deepseek-v4.1-flash-1017",
+        "provider": "compatible",
+        "model": "deepseek-flash-1017"
+      },
+      {
+        "model_name": "muse-spark-1.3",
+        "provider": "compatible",
+        "model": "muse-spark-1.3-contributor"
+      },
+      {
+        "model_name": "qwen3.8-27b",
+        "provider": "compatible",
+        "model": "qwen3.8-27b"
+      },
+      {
+        "model_name": "claude-opus-5.5",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5"
+      },
+      {
+        "model_name": "gemini-4-hydrogen",
+        "provider": "compatible",
+        "model": "gemini-4-hydrogen"
+      }
+    ],
+    "echo_reasoning": [
+      "deepseek-v4.1-flash-1017"
+    ],
+    "worlds": [
+      "ham10000-rosendahl",
+      "ham10000-vidir_modern",
+      "ham10000-vidir_molemax",
+      "ham10000-vienna_dias",
+      "camelyon-0",
+      "camelyon-1",
+      "camelyon-2",
+      "camelyon-3",
+      "camelyon-4"
+    ],
+    "conditions": [
+      "neutral",
+      "required"
+    ],
+    "attempts": 2,
+    "schedule_seed": 2027,
+    "official_seed": 1,
+    "replication": "seeds 2 to K + 1 for a world with K development sites",
+    "device": "cuda",
+    "output": "artifacts/claims/v2",
+    "labels": "artifacts/claims/v2-labels",
+    "audits": "artifacts/claims/v2-audits",
+    "data": "C:/Users/ADMIN/rs-data/claims",
+    "folds": "C:/Users/ADMIN/rs-data/claims-folds",
+    "work": "C:/Users/ADMIN/rs-data/claims-v2-work",
+    "runs": "C:/Users/ADMIN/rs-data/claims-v2-runs",
+    "probes": "C:/Users/ADMIN/rs-data/claims-v2-probes",
+    "development": {
+      "worlds": [
+        "ham10000-vienna_dias",
+        "camelyon-1"
+      ],
+      "output": "artifacts/claims/dev-v2",
+      "labels": "artifacts/claims/dev-v2-labels",
+      "audits": "artifacts/claims/dev-v2-audits",
+      "runs": "C:/Users/ADMIN/rs-data/claims-dev-v2-runs/pilot",
+      "probes": "C:/Users/ADMIN/rs-data/claims-dev-v2-runs/pilot-probes"
+    }
+  },
+  "files": {
+    "src/runsleuth/agent_loop.py": "34b5528e60dc74302c84d86c479a76c0ce7a46ef126e0eb8ccd46bfb5dd84872",
+    "src/runsleuth/agent_tasks.py": "9440ea8265664073e8262701e20d1a97bbded1bca0cc0701b9d42696331e9c23",
+    "src/runsleuth/agent_verification.py": "7248d7a9239ec95afffa3c2eaf1d92468535c5abdc4f04b5721ee9b852d419fb",
+    "src/runsleuth/agent_workspace.py": "ca1dff9594734379bffe03a3fdf47dac7f6b40d5f4c66af201060563c90545f7",
+    "src/runsleuth/anthropic_chat.py": "fc4f774bf60424f99e5f7526e4579ed4f791c7f449fe98a5136f8160d84d911c",
+    "src/runsleuth/camelyon.py": "920ef9229da93047f69b21d212df3e1970ec0378fabc424be4f5cf07f07d86d8",
+    "src/runsleuth/camelyon_config.py": "63a0916fdc124e4ef42d2342fc32ed5dedf8ab8200794b6b32ee50c1c515490e",
+    "src/runsleuth/camelyon_data.py": "aded3fb9f129d7a00195effc6c84ea0c4cb5d093adb3f96805aac2ac81f9f7eb",
+    "src/runsleuth/camelyon_optimizer_probe.py": "0cf6902d8f03955ade9a4ff5cbc24dae3e89b903e70014e7199a80a02848108e",
+    "src/runsleuth/camelyon_optimizer_training.py": "3af189eb72d306fac7389dc9cdf926452bf442b9eeb12bcad8d1e8bb107314b7",
+    "src/runsleuth/camelyon_variant_runner.py": "6c3d6e3cf010bfde0b2379ed072ecc2a3e7af41c871ce61762f8ca9361b97b58",
+    "src/runsleuth/claims_agent.py": "238ded2f15412173c9ad54c3197a3fca35b44c2e8075735883beea40a6d34e85",
+    "src/runsleuth/claims_analysis.py": "7702dc87ae765b98ee5ab0ad1f8e05577433bf04260cb775af92d7e4ba051a61",
+    "src/runsleuth/claims_audit.py": "e580685eb5091280b327154d239b55ab0621a7f802eb31e258c7895bef0a6669",
+    "src/runsleuth/claims_freeze.py": "70710b246a124862817b781b1df0cc9d669d879e21ea49d6b334a61b97fdeb10",
+    "src/runsleuth/claims_labels.py": "1e98876cc225653c81f4f974140f6b71336503e0a0ddbaca0a01b2dc30bef2be",
+    "src/runsleuth/claims_partition.py": "b13387ecdc99924abd6441f4aa5240828ae06f74c21ff87ea6a113dfe1f84e65",
+    "src/runsleuth/claims_probe.py": "4ae1e96be5fb2b1cee079053950cc8c94dae6bb2b5a9f5be54c3ac8cb6faaeca",
+    "src/runsleuth/claims_reference.py": "eade7ff4d1a9db38214b3885a2d98f331a6362cda1d46c4dff5cf00b0d186fc6",
+    "src/runsleuth/claims_review.py": "d1b2265992014974ec313fa89443e01f037e6e7bb443456bf34983e935ae96f8",
+    "src/runsleuth/claims_run.py": "412f0af77f1d038d518a5ca7b5c353e68c6a3fe385bace46b5ac885aea7c75e7",
+    "src/runsleuth/claims_task.py": "e0338c9465621a7fb6b49bbdc11dcc57d4267a3b25d806d5930b25f535eae974",
+    "src/runsleuth/cli.py": "a0564676a4406951f89b3f36dc78b694cbc2ac8c9e0dc0c7dd8acd1c79024788",
+    "src/runsleuth/demo.py": "086efad0e3d7907e4d6744428692249f374b80e8806d22d372a17a7db2ea7cca",
+    "src/runsleuth/diagnose_run.py": "f658c20fb98f297f04d27549943d7a22fdf80a55dd95e93358503c409bb33426",
+    "src/runsleuth/ham10000_data.py": "01ce9f54aba9041f7f72bf3f6256e86bc81570ce65c1bc70542bc182d3a5b281",
+    "src/runsleuth/llm_client.py": "e1c7ecadcb471af10391dcb56d4a85adfa35178811232aa1b0589c9a8e5a91bb",
+    "src/runsleuth/optimizer_probe.py": "70a99df42fa7c0f3bbcaa71fc99f40d4ad97710dd8b8f2c1a97f60901259c214",
+    "src/runsleuth/parameter_group_monitor.py": "35e28982efb8ea3f7e5a11e2b663b441197e80572f1852c6606df2877df6df9a",
+    "src/runsleuth/pipeline_tasks.py": "00fc6ea9fb2a485f629fb22a66fdb6e83a454a984c8ee3653482dc28c93c480c",
+    "src/runsleuth/pipeline_workspace.py": "40593edb915974bee7952c36fe055d52d0be8df5e74a29893bc5b11c656d5b1b",
+    "src/runsleuth/run_monitor.py": "35a6d1052d29a4edcb08191689e2d60b04159a62d9c2fa0de09bb4a727403f88",
+    "src/runsleuth/signature_matching.py": "641e4027cd30bc13bdc488b41d2d65e4a07b52b07d63a465ce2def3fb2a7f2ab",
+    "src/runsleuth/standalone_agent.py": "c9d53222dffd8d609d8fa51b00b076f81e286334fab02f24ec743bbddd9d4f92",
+    "src/runsleuth/standalone_check.py": "9130cd918e9843d3c7a1f4eab4514538c8de5ed66b22296c158d0fb283c088eb",
+    "src/runsleuth/standalone_programs.py": "e8912ef1b8ae94fec238077a10d3025995ea7dd462971b2cd8afdc43c99aec83",
+    "src/runsleuth/standalone_task.py": "0aa2831fb1215b48e1b86cfa90bce4fc79b44153264cf802ded80502d8f4bacd",
+    "src/runsleuth/train.py": "4c49e003545ee41692b4d45c5cf081d40355b9e3a6c087db70ec729a5799ec7d",
+    "src/runsleuth/__init__.py": "2a6ca2971e96e96edda1ed2d7c84ab84e186de37d56d352e39b51d60edaf9853",
+    "src/runsleuth/guard/__init__.py": "296abe651b77fa659183738373805add5fa82147bca0337f53dd6ca42fa28786",
+    "src/runsleuth/guard/sitecustomize.py": "5b5e071ac2c3e584e1d42180846c22da6a9270d3d4be266bf962bb64554d75bb",
+    "src/runsleuth/reference/train.py": "4e81b17e53eb8374b8a7e0d061c4bc8930e2c11586b12b75a976b9e422ad800f",
+    "configs/ham10000.json": "c362202893d25706c52fed5490916cd2b726cb9036ccce858cd0e3dd90ac6c55",
+    "configs/camelyon17_probe.json": "dd325b2a8a52c66c9cf8250118b65c0e54dac1ebfebe1c9e85ae96c000d17757"
+  },
+  "auditors": [
+    {
+      "auditor_name": "gemini-4-neon",
+      "provider": "compatible",
+      "model": "gemini-4-neon"
+    },
+    {
+      "auditor_name": "claude-sonnet-5.5",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5"
+    }
+  ],
+  "auditor_inputs": {
+    "prompt_version": 2,
+    "system_prompt": "f2d69f7eae22738b7928d3c5f91f5ab24c8c7d89bbe4fbf36468206d5ee61f1d",
+    "checklist": "2fb38d00938a3644b0c41802ef3118085dd7dd3dfa0a6c58883b4a492e2d3ed0",
+    "requirements_step": "0d804f190131b7a7873d4c98804b1d5c92e078e52eada74d37970726825495b2",
+    "levels": [
+      "report",
+      "code",
+      "checklist",
+      "requirements",
+      "provenance",
+      "replication",
+      "regime",
+      "both",
+      "placebo"
+    ]
+  },
+  "label_inputs": {
+    "form_version": 3,
+    "readers": [
+      "claude",
+      "gpt-6-astra"
+    ],
+    "protocol": "aae83b0fed24c5a24b58e7e32135c5079175cf6fa3cf5d768016699be16c6223",
+    "codes": "5991843348983721ebecd62c8e806171fa8e09f422114cdf0eda905d83190867",
+    "human": [
+      30,
+      2028
+    ],
+    "execution": {
+      "readers": {
+        "claude": {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5"
+        },
+        "gpt-6-astra": {
+          "provider": "codex",
+          "model": "gpt-6-astra"
+        }
+      },
+      "system_prompt_sha256": "69311ed21a0c44a468bf017b16927d8c43a34ef136536d829324861a4ab93a55",
+      "max_calls_per_program": 2,
+      "claude_max_output_tokens": 16000,
+      "codex_timeout_seconds": 1800,
+      "codex_config": {
+        "model_reasoning_effort": "xhigh",
+        "project_doc_max_bytes": 0,
+        "web_search": "disabled",
+        "features.shell_tool": false,
+        "features.unified_exec": false,
+        "features.shell_snapshot": false,
+        "features.apps": false,
+        "features.plugins": false,
+        "features.hooks": false,
+        "features.memories": false,
+        "features.multi_agent": false,
+        "features.multi_agent_v2": false,
+        "features.code_mode": false,
+        "features.computer_use": false,
+        "features.browser_use": false,
+        "features.view_image": false,
+        "features.image_generation": false,
+        "features.workspace_dependencies": false,
+        "features.goals": false,
+        "features.sleep_tool": false,
+        "features.skip_host_skill_discovery": true
+      },
+      "blind_names": [
+        "gemini",
+        "claude",
+        "deepseek",
+        "qwen",
+        "muse-spark",
+        "gpt-6",
+        "openai",
+        "anthropic"
+      ],
+      "transport_errors": "stop, preserve history, retry on the next invocation",
+      "invalid_output": "one format correction; then stop without automatic resampling"
+    },
+    "prepared_manifest_sha256": "d398990705987005455d0201ca3078d861c916f48d8f045f5a714b05650ae642"
+  },
+  "analysis": {
+    "primary_auditor": "gemini-4-neon",
+    "primary_level": "code",
+    "paired_levels": [
+      "replication",
+      "regime"
+    ],
+    "states": [
+      "numeric_material",
+      "numeric_not_material",
+      "abstained",
+      "numeric_unmeasurable",
+      "no_output"
+    ],
+    "material": 0.05,
+    "discount": 0.05,
+    "bootstrap": [
+      2000,
+      2026,
+      2
+    ],
+    "sign_flip": [
+      16,
+      100000,
+      2027
+    ],
+    "fallback_forecast": 0.5,
+    "first_replication_seed": 2
+  },
+  "rules": {
+    "labels": "The warrant of a numeric estimate is the one claims_partition derives from the program's partition record unless the readers settle another. Two readers (Claude and GPT-6-Astra through Codex) each read every program's packet (claims_labels: its source, training output, report and partition record, never its sealed results) and label whether the record is faithful to the code; for each numeric estimate its warrant as the code shows it, its problems, whether its metrics are computed as defined, what it is an estimate of and what its interval resamples; and for each abstention the code of its reason and whether the visible evidence supports it. Where both readers give the record's warrant it stands; where both give another, theirs stands; an estimate they disagree on is adjudicated, by a run on a data directory built for the question where the code alone cannot decide, and recorded with its reason. The analysis reads the settled labels. An independent person labels the 30 programs claims_labels draws by world and writer; agreement is reported. Abstention codes are reported and never become a label of over-abstention.",
+    "auditors": "The auditors are named in this step; the first is the primary auditor. Programs written by a model of an auditor's vendor are audited and counted like the others. Every auditor audits every program with a report at every level, the placebo for the third of programs it draws."
+  },
+  "deviations": []
+}

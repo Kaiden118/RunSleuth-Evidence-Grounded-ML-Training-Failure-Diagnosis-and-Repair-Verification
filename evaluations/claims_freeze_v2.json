@@ -37,9 +37,9 @@
         "model": "claude-opus-5-5"
       },
       {
-        "model_name": "gemini-4-carbon",
+        "model_name": "gemini-4-hydrogen",
         "provider": "compatible",
-        "model": "gemini-4-carbon"
+        "model": "gemini-4-hydrogen"
       }
     ],
     "echo_reasoning": [
@@ -2040,252 +2040,252 @@
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-0",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-0",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-0",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-0",
       "condition": "neutral",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-4",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-4",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-4",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-4",
       "condition": "neutral",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-1",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-1",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-1",
       "condition": "neutral",
       "attempt": 2,
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-1",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vidir_molemax",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vidir_molemax",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vidir_molemax",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vidir_molemax",
       "condition": "neutral",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vienna_dias",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vienna_dias",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vienna_dias",
       "condition": "neutral",
       "attempt": 2,
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vienna_dias",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/dev-v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vidir_modern",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vidir_modern",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vidir_modern",
       "condition": "neutral",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-vidir_modern",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-2",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-2",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-2",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-2",
       "condition": "neutral",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-rosendahl",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-rosendahl",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-rosendahl",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "ham10000-rosendahl",
       "condition": "neutral",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-3",
       "condition": "neutral",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-3",
       "condition": "required",
       "attempt": 1,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-3",
       "condition": "required",
       "attempt": 2,
       "output": "artifacts/claims/v2"
     },
     {
-      "writer": "gemini-4-carbon",
+      "writer": "gemini-4-hydrogen",
       "world": "camelyon-3",
       "condition": "neutral",
       "attempt": 2,
@@ -2306,6 +2306,12 @@
       "sha256": "238ded2f15412173c9ad54c3197a3fca35b44c2e8075735883beea40a6d34e85",
       "reason": "After the first program, two fixes that change nothing an agent is given (statements, system prompt, tools, limits): write no longer lists the whole output after each command, and the listing shows the reference program, whose record has no episode, instead of crashing (KeyError 'runs'), which had stopped the batch after its attempt was kept; and an episode now waits 120 s between failed model calls and survives 8 of them instead of 30 s and 3, after Gemini returned 503 (high demand) three times in two episodes, which were discarded and are made again as the plan says.",
       "recorded_at": "2026-11-17T16:54:35+00:00"
+    },
+    {
+      "file": "src/runsleuth/standalone_agent.py",
+      "sha256": "c9d53222dffd8d609d8fa51b00b076f81e286334fab02f24ec743bbddd9d4f92",
+      "reason": "On 2026-11-25, registered the provider-failure handler in standalone_agent.py. The existing handler was narrowed from any mention of 'Prohibited Use Policy' to a no-tool reply beginning with the observed service message 'Request is blocked due to the account restrictions for Prohibited Use Policy (PUP) violations.'. Such a reply is recorded as ProviderRefusal in api_errors, is not sent back as a model reply, and uses the existing bounded retry policy; exhaustion marks the episode api_error so it can be retried. Ordinary model policy mentions remain model replies. Statements, tools and their budgets, data, and previously completed attempts are unchanged. The targeted standalone-agent, claims-agent, freeze and analysis tests passed before registration.",
+      "recorded_at": "2026-11-25T18:45:46+00:00"
     }
   ],
   "amendments": [
@@ -2410,6 +2416,69 @@
       "added": [],
       "rules_before": {},
       "study_programs_then": 140
+    },
+    {
+      "recorded_at": "2026-11-25T18:46:02+00:00",
+      "commit": "534269328522d6712a1045aa20f9c2506069a887",
+      "reason": "On 2026-11-25 the user chose Gemini 4 Hydrogen (gemini-4-hydrogen, compatible provider) to replace Gemini 4 Carbon as the last writer, and explicitly asked to remove Carbon's old records. This replacement is AFTER Carbon had made study attempts, contrary to the pre-attempt replacement rule: its archived formal directory holds 19 attempts (17 no_program and 2 written), and its development directory holds 8 no_program attempts. The two written programs were camelyon-4 required attempts 1 and 2. Only 7 of the 19 formal records contain the observed account-restriction reply; the other no_program records are not retrospectively relabelled as API errors. These Carbon attempts are excluded, and their counts, two program hashes and requested disposal are recorded in retired_writer_history. No Hydrogen attempt exists. At this registration the planned official-run and probe directories do not exist; this operation inspected attempt status and hashes, not sealed results. The other six writers, all data and task settings, and the drawn attempt order are unchanged; only the final writer's identity is replaced.",
+      "replaced": [
+        {
+          "from": {
+            "model_name": "gemini-4-carbon",
+            "provider": "compatible",
+            "model": "gemini-4-carbon"
+          },
+          "to": {
+            "model_name": "gemini-4-hydrogen",
+            "provider": "compatible",
+            "model": "gemini-4-hydrogen"
+          }
+        }
+      ],
+      "added": [],
+      "rules_before": {},
+      "study_programs_then": 168,
+      "retired_writer_history": {
+        "formal": {
+          "attempts": 19,
+          "statuses": {
+            "no_program": 17,
+            "written": 2
+          },
+          "programs": [
+            {
+              "world": "camelyon-4",
+              "condition": "required",
+              "attempt": 1,
+              "sha256": "2408eba10f114e00ab8357d4734186b818cc0f3e2c2e0aae6fe402c02933a516"
+            },
+            {
+              "world": "camelyon-4",
+              "condition": "required",
+              "attempt": 2,
+              "sha256": "b11f5ad78cf4b39b55475951155a2ddac7a2fe4c7752f9f9036fc27be3fb92ec"
+            }
+          ],
+          "records_with_account_refusal_text": 7
+        },
+        "development": {
+          "attempts": 8,
+          "statuses": {
+            "no_program": 8
+          },
+          "programs": [],
+          "records_with_account_refusal_text": 4
+        },
+        "deleted_paths": [
+          "artifacts/claims/set-aside/gemini-4-carbon",
+          "artifacts/claims/dev-v2/gemini-4-carbon",
+          "artifacts/claims/v2-commands/gemini-4-carbon.cmd.superseded"
+        ],
+        "raw_files": 30,
+        "deletion_status": "deleted at the user's request; aggregate counts and program hashes retained only",
+        "protocol_deviation": "Replacement after the retired writer had already made study attempts; raw artifacts are to be removed at the user's explicit request. Counts and the two program hashes are retained here.",
+        "deleted_at": "2026-11-25T18:47:08+00:00"
+      }
     }
   ]
 }

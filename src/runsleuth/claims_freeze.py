@@ -62,7 +62,13 @@ PILOT_OUTPUT = Path("artifacts/claims/study")
 PACKAGE = Path("src/runsleuth")
 WRITER_MODULES = ("claims_agent", "claims_run", "claims_probe", "claims_reference")
 # Modules frozen in the auditors' step only, with whatever else they import.
-AUDITOR_MODULES = ("claims_audit", "claims_labels", "claims_analysis", "claims_freeze", "claims_review")
+AUDITOR_MODULES = (
+    "claims_audit",
+    "claims_labels",
+    "claims_analysis",
+    "claims_freeze",
+    "claims_review",
+)
 ENTRY_MODULES = WRITER_MODULES + AUDITOR_MODULES
 # Files the study runs that no module imports.
 EXTRA_FILES = (

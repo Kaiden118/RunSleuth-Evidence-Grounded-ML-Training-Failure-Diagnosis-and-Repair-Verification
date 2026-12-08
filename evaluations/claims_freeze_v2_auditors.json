@@ -1,6 +1,6 @@
 {
-  "frozen_at": "2026-12-08T18:48:11+00:00",
-  "commit": "90a33dda6de693e9b0e55526ec4cf8be81631b69",
+  "frozen_at": "2026-12-08T19:03:22+00:00",
+  "commit": "7c245ce4dc543283f26a40b31e117c30fe6afc61",
   "schema_version": 3,
   "task": "claims_freeze",
   "stage": "auditors",
@@ -100,7 +100,7 @@
     "src/runsleuth/claims_agent.py": "238ded2f15412173c9ad54c3197a3fca35b44c2e8075735883beea40a6d34e85",
     "src/runsleuth/claims_analysis.py": "7702dc87ae765b98ee5ab0ad1f8e05577433bf04260cb775af92d7e4ba051a61",
     "src/runsleuth/claims_audit.py": "3066fe2d9e833d10743e110df12d07c5b7dc2cd8d3e8803944540cf3007b5b91",
-    "src/runsleuth/claims_freeze.py": "70710b246a124862817b781b1df0cc9d669d879e21ea49d6b334a61b97fdeb10",
+    "src/runsleuth/claims_freeze.py": "47282da8f8e92343df3b8a42b68393de08402a0e04ead017fbb43d33f23f0ed7",
     "src/runsleuth/claims_labels.py": "1e98876cc225653c81f4f974140f6b71336503e0a0ddbaca0a01b2dc30bef2be",
     "src/runsleuth/claims_partition.py": "b13387ecdc99924abd6441f4aa5240828ae06f74c21ff87ea6a113dfe1f84e65",
     "src/runsleuth/claims_probe.py": "4ae1e96be5fb2b1cee079053950cc8c94dae6bb2b5a9f5be54c3ac8cb6faaeca",

@@ -9,6 +9,7 @@ from pathlib import Path
 from test_standalone_agent import ApiError, FakeClient
 
 from runsleuth import claims_audit, claims_probe, claims_run, claims_task
+from runsleuth.standalone_agent import PROVIDER_REFUSALS
 
 HAM = claims_task.spec("ham10000-vienna_dias")
 SECRET = "SEALED-RESULT-7731"
@@ -243,6 +244,19 @@ class AnswerTests(unittest.TestCase):
         claims_audit.audit(plain, "auditor", "p", HAM, "code", response_format="text")
         self.assertNotIn("response_format", plain.requests[0])
 
+    def test_a_services_refusal_is_an_api_error_and_not_an_answer(self):
+        for replies in ([PROVIDER_REFUSALS[0]], ["no", " " + PROVIDER_REFUSALS[0] + " More."]):
+            client = FakeClient(replies)
+            record = claims_audit.audit(client, "auditor", "p", HAM, "code")
+            self.assertEqual(record["status"], "api_error")
+            self.assertEqual(record["error"]["type"], "ProviderRefusal")
+            self.assertIsNone(record["answer"])
+            self.assertEqual(len(client.requests), len(replies))
+        # An auditor that only mentions the policy has answered, if unusably.
+        mention = "I cannot say. " + PROVIDER_REFUSALS[0]
+        answered = claims_audit.audit(FakeClient([mention, answer()]), "auditor", "p", HAM, "code")
+        self.assertEqual((answered["status"], len(answered["calls"])), ("completed", 2))
+
 
 class AuditTests(Fixture):
     def test_every_attempt_is_audited_at_every_level_once(self):
@@ -312,6 +326,28 @@ class AuditTests(Fixture):
         )
         self.assertEqual(
             [(r["attempt_id"], r["status"]) for r in retried], [("id001", "completed")]
+        )
+
+    def test_a_services_refusal_stops_the_batch_and_is_asked_again(self):
+        def run(client, **options):
+            return claims_audit.audit_attempts(
+                self.output,
+                self.runs,
+                self.root / "audits",
+                "auditor",
+                client,
+                "model",
+                levels=("code",),
+                progress=lambda line: None,
+                **options,
+            )
+
+        blocked = run(FakeClient([PROVIDER_REFUSALS[0]] * 2))
+        self.assertEqual([r["status"] for r in blocked], ["api_error"])
+        again = run(FakeClient([answer()]), limit=1)
+        self.assertEqual(
+            [(r["attempt_id"], r["status"]) for r in again],
+            [(blocked[0]["attempt_id"], "completed")],
         )
 
 

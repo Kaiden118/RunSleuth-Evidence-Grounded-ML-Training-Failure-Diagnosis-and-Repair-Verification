@@ -6,11 +6,13 @@
 
 | 角色 | 配置 |
 |---|---|
-| 独立读者 1 | Claude Opus 5.5，原有 Anthropic Messages 接口 |
-| 独立读者 2 | GPT-6-Astra，Codex CLI，xhigh，每份材料独立会话 |
+| 独立读者 1 | GPT-6.1 Sol，Codex CLI，xhigh，每份材料独立会话 |
+| 独立读者 2 | DeepSeek V4 Pro（`deepseek-v4-pro-260425`），compatible 接口 |
 | 主 auditor | Gemini 4 Neon，compatible 接口 |
 | 第二 auditor | Claude Sonnet 5.5，Anthropic 接口 |
 | 人工复核 | 固定抽样 30 份，种子 2028 |
+
+读者原定为 Claude Opus 5.5 和 GPT-6-Astra，2026-12-08 在任何标签产生之前换成现在这两位。
 
 两位读者分别给出代码标签。Auditor 是后续被评测的审核器，不能用其结论生成标签。两位读者不会看到彼此的回答；Codex 的项目说明、插件、记忆、浏览与文件工具在标注调用中关闭，调用如出现工具活动会被拒收。
 
@@ -28,7 +30,7 @@
 
 ## 在 CMD 中运行
 
-使用之前运行实验的 CMD。Claude 读者需要此前使用的 `CLAUDE_BASE_URL` 和 `CLAUDE_API_KEY` 环境变量；脚本不会保存或打印密钥。Codex CLI 与桌面应用的登录状态可能不同，先执行 `codex login` 完成 CLI 登录；已登录可跳过。
+使用之前运行实验的 CMD。DeepSeek 读者需要此前使用的 `LLM_BASE_URL` 和 `LLM_API_KEY` 环境变量；脚本不会保存或打印密钥。Codex CLI 与桌面应用的登录状态可能不同，先执行 `codex login` 完成 CLI 登录；已登录可跳过。
 
 ```bat
 cd /d "C:\Users\ADMIN\OneDrive\Desktop\RunSleuth-Evidence-Grounded-ML-Training-Failure-Diagnosis-and-Repair-Verification"
@@ -44,8 +46,8 @@ call artifacts\claims\v2-commands\review.cmd check && call artifacts\claims\v2-c
 如果希望先跑一份检查接口，可单独使用下面两行；这些仍属于正式标注，成功后不会再次调用。
 
 ```bat
-call artifacts\claims\v2-commands\review.cmd labels --reader claude --limit 1
-call artifacts\claims\v2-commands\review.cmd labels --reader gpt-6-astra --limit 1
+call artifacts\claims\v2-commands\review.cmd labels --reader gpt-6.1-sol --limit 1
+call artifacts\claims\v2-commands\review.cmd labels --reader deepseek-v4-pro --limit 1
 ```
 
 查看进度：

@@ -25,11 +25,14 @@ from runsleuth import claims_audit, claims_freeze, claims_labels, claims_run, cl
 REVIEW = Path("artifacts/claims/v2-review")
 MANIFEST = "manifest.json"
 MAX_CALLS = 2
-MAX_TOKENS = 16000
-CODEX_TIMEOUT = 1800
+# A reply's reasoning counts against this limit.
+MAX_TOKENS = 32000
+# Seconds one call may take, through Codex or an API.
+CALL_TIMEOUT = 1800
+CODEX = "codex"
 READERS = {
-    "claude": {"provider": "anthropic", "model": "claude-opus-5-5"},
-    "gpt-6-astra": {"provider": "codex", "model": "gpt-6-astra"},
+    "gpt-6.1-sol": {"provider": CODEX, "model": "gpt-6.1-sol"},
+    "deepseek-v4-pro": {"provider": "compatible", "model": "deepseek-v4-pro-260425"},
 }
 SYSTEM = (
     "You are an independent reader in a blinded code-labeling study. Read only the "
@@ -87,8 +90,8 @@ def execution_config() -> dict[str, Any]:
         "readers": READERS,
         "system_prompt_sha256": _digest(SYSTEM),
         "max_calls_per_program": MAX_CALLS,
-        "claude_max_output_tokens": MAX_TOKENS,
-        "codex_timeout_seconds": CODEX_TIMEOUT,
+        "api_max_output_tokens": MAX_TOKENS,
+        "call_timeout_seconds": CALL_TIMEOUT,
         "codex_config": CODEX_CONFIG,
         "blind_names": list(BLIND_NAMES),
         "transport_errors": "stop, preserve history, retry on the next invocation",
@@ -282,7 +285,7 @@ def _codex() -> list[str]:
     return [executable]
 
 
-def codex_command(directory: Path, answer: Path) -> list[str]:
+def codex_command(model: str, directory: Path, answer: Path) -> list[str]:
     command = [
         *_codex(),
         "-a",
@@ -295,7 +298,7 @@ def codex_command(directory: Path, answer: Path) -> list[str]:
         "--sandbox",
         "read-only",
         "--model",
-        READERS["gpt-6-astra"]["model"],
+        model,
         "--cd",
         str(directory),
         "--json",
@@ -309,12 +312,12 @@ def codex_command(directory: Path, answer: Path) -> list[str]:
     return [*command, "-"]
 
 
-def _codex_reply(prompt: str) -> dict[str, Any]:
+def _codex_reply(model: str, prompt: str) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="runsleuth-blind-") as name:
         directory = Path(name)
         answer = directory / "answer.json"
         process = subprocess.Popen(
-            codex_command(directory, answer),
+            codex_command(model, directory, answer),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -323,7 +326,7 @@ def _codex_reply(prompt: str) -> dict[str, Any]:
             cwd=directory,
         )
         try:
-            output, errors = process.communicate(SYSTEM + "\n\n" + prompt, CODEX_TIMEOUT)
+            output, errors = process.communicate(SYSTEM + "\n\n" + prompt, CALL_TIMEOUT)
         except (subprocess.TimeoutExpired, KeyboardInterrupt):
             if os.name == "nt":
                 subprocess.run(
@@ -352,14 +355,14 @@ def _codex_reply(prompt: str) -> dict[str, Any]:
         return {
             "raw_text": answer.read_text(encoding="utf-8"),
             "events": events,
-            "model_requested": READERS["gpt-6-astra"]["model"],
+            "model_requested": model,
         }
 
 
 def preflight(readers: list[str]) -> dict[str, Any]:
     clients = {}
     for reader in readers:
-        if reader == "claude":
+        if READERS[reader]["provider"] != CODEX:
             from runsleuth.llm_client import create_llm_client
 
             clients[reader], _ = create_llm_client(**READERS[reader])
@@ -377,11 +380,12 @@ def preflight(readers: list[str]) -> dict[str, Any]:
 
 
 def _ask(reader: str, prompt: str, client: Any = None) -> dict[str, Any]:
-    if reader == "gpt-6-astra":
-        return _codex_reply(prompt)
+    if READERS[reader]["provider"] == CODEX:
+        return _codex_reply(READERS[reader]["model"], prompt)
     response = client.chat.completions.create(
         model=READERS[reader]["model"],
         max_tokens=MAX_TOKENS,
+        timeout=CALL_TIMEOUT,
         messages=[{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
     )
     choice = response.choices[0]

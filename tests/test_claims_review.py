@@ -44,7 +44,7 @@ def run(study, ask, limit=None):
         patch.object(claims_freeze, "check", return_value=[]),
         patch.object(claims_review, "_ask", ask),
     ):
-        return claims_review.run_readers(study.review, ["claude"], limit)
+        return claims_review.run_readers(study.review, ["deepseek-v4-pro"], limit)
 
 
 def test_prepare_does_not_open_sealed_outcomes_and_masks_authors(study):
@@ -76,7 +76,7 @@ def test_success_is_saved_and_never_called_again(study):
     assert ask.call_count == 1
     assert run(study, ask) == 0
     assert ask.call_count == 1
-    path = claims_labels.label_path(study.labels, "claude", study.attempt["id"])
+    path = claims_labels.label_path(study.labels, "deepseek-v4-pro", study.attempt["id"])
     kept = json.loads(path.read_text())
     kept["label"]["record_faithful"] = "no"
     path.write_text(json.dumps(kept), encoding="utf-8")
@@ -90,7 +90,7 @@ def test_api_error_stops_then_resume_keeps_error_history(study):
     assert run(study, ask) == 1
     assert run(study, ask) == 0
     receipt = json.loads(
-        (study.review / "calls/claude" / f"{study.attempt['id']}.json").read_text()
+        (study.review / "calls/deepseek-v4-pro" / f"{study.attempt['id']}.json").read_text()
     )
     assert len(receipt["errors"]) == 1
     assert len(receipt["calls"]) == 1
@@ -125,12 +125,15 @@ def test_changed_packet_between_calls_is_rejected_before_saving(study):
 
     with pytest.raises(RuntimeError, match="packet changed"):
         run(study, Mock(side_effect=changed))
-    assert not claims_labels.label_path(study.labels, "claude", study.attempt["id"]).exists()
+    assert not claims_labels.label_path(
+        study.labels, "deepseek-v4-pro", study.attempt["id"]
+    ).exists()
 
 
 def test_codex_disables_ambient_context_and_file_tools(tmp_path):
     with patch.object(claims_review, "_codex", return_value=["codex"]):
-        command = claims_review.codex_command(tmp_path, tmp_path / "answer.json")
+        command = claims_review.codex_command("gpt-6.1-sol", tmp_path, tmp_path / "answer.json")
+    assert command[command.index("--model") + 1] == "gpt-6.1-sol"
     assert "--ignore-user-config" in command
     assert "--ignore-rules" in command
     assert "--ephemeral" in command
@@ -144,6 +147,25 @@ def test_codex_disables_ambient_context_and_file_tools(tmp_path):
         'web_search="disabled"',
     ):
         assert setting in command
+
+
+def test_the_runner_calls_the_readers_the_settlement_expects():
+    assert tuple(claims_review.READERS) == claims_labels.READERS
+
+
+def test_each_reader_is_asked_through_its_own_provider():
+    with patch.object(claims_review, "_codex_reply", return_value={"raw_text": "{}"}) as codex:
+        claims_review._ask("gpt-6.1-sol", "packet")
+    codex.assert_called_once_with("gpt-6.1-sol", "packet")
+    client = Mock()
+    choice = client.chat.completions.create.return_value.choices = [Mock()]
+    choice[0].message.tool_calls = None
+    choice[0].message.content = "{}"
+    with patch.object(claims_review.claims_audit, "_usage", return_value={}):
+        claims_review._ask("deepseek-v4-pro", "packet", client)
+    asked = client.chat.completions.create.call_args.kwargs
+    assert asked["model"] == "deepseek-v4-pro-260425"
+    assert (asked["max_tokens"], asked["timeout"]) == (32000, 1800)
 
 
 def test_review_is_frozen_only_at_auditor_stage():

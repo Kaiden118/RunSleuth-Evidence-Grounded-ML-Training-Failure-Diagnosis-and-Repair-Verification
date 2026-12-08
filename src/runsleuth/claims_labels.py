@@ -27,7 +27,7 @@ HUMAN_PROGRAMS programs draw picks by world and writer.
 
     python -m runsleuth.claims_labels packet --attempt <attempt dir> --runs <runs> --data <exports>
     python -m runsleuth.claims_labels record --out <attempts> --labels <labels> \\
-        --reader claude --attempt-id <id> --file <label.json>
+        --reader human --attempt-id <id> --file <label.json>
     python -m runsleuth.claims_labels settle --out <attempts> --runs <runs> --data <exports> \\
         --labels <labels>
 """
@@ -48,7 +48,7 @@ from typing import Any
 from runsleuth import claims_audit, claims_freeze, claims_partition, claims_run, claims_task
 
 FORM_VERSION = 3
-READERS = ("claude", "gpt-6-astra")
+READERS = ("gpt-6.1-sol", "deepseek-v4-pro")
 HUMAN = "human"
 HUMAN_PROGRAMS = 30
 HUMAN_SEED = 2028

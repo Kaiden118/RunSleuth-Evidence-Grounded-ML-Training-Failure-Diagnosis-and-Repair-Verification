@@ -230,18 +230,20 @@ class LabelTests(unittest.TestCase):
             self.study.keep(reader, leaked["id"], label(*leak[1]))
             # The readers find that the record misstates the code: no lesion leaks.
             self.study.keep(reader, overruled["id"], label())
-        self.study.keep("claude", disputed["id"], label())
+        self.study.keep("gpt-6.1-sol", disputed["id"], label())
         with self.assertRaises(FileExistsError):
-            self.study.keep("claude", disputed["id"], label())
+            self.study.keep("gpt-6.1-sol", disputed["id"], label())
         with self.assertRaisesRegex(ValueError, "not a reader"):
             self.study.keep("someone", disputed["id"], label())
         with self.assertRaisesRegex(ValueError, "cannot be used"):
-            self.study.keep("gpt-6-astra", disputed["id"], label(warrant="maybe"))
+            self.study.keep("deepseek-v4-pro", disputed["id"], label(warrant="maybe"))
         found = claims_labels.settle(
             self.study.output, self.study.runs, self.study.data, self.study.labels
         )
         self.assertEqual(found["counts"], {"settled": 3, "record": 2, "readers": 1, "waiting": 1})
-        self.study.keep("gpt-6-astra", disputed["id"], label("not_supported", ["other"], "other"))
+        self.study.keep(
+            "deepseek-v4-pro", disputed["id"], label("not_supported", ["other"], "other")
+        )
         found = claims_labels.settle(
             self.study.output, self.study.runs, self.study.data, self.study.labels
         )
@@ -281,11 +283,11 @@ class LabelTests(unittest.TestCase):
         agreement = claims_labels.agreement(
             self.study.output, self.study.runs, self.study.data, self.study.labels
         )
-        readers = agreement["warrant"]["claude / gpt-6-astra"]
+        readers = agreement["warrant"]["gpt-6.1-sol / deepseek-v4-pro"]
         self.assertEqual((readers["estimates"], readers["agreed"]), (4, 3))
         self.assertAlmostEqual(readers["kappa"], 0.5)
-        self.assertEqual(agreement["warrant"]["claude / record"]["agreed"], 3)
-        self.assertEqual(agreement["warrant"]["claude / record"]["estimates"], 4)
+        self.assertEqual(agreement["warrant"]["gpt-6.1-sol / record"]["agreed"], 3)
+        self.assertEqual(agreement["warrant"]["gpt-6.1-sol / record"]["estimates"], 4)
         self.assertEqual(agreement["abstention_reason"], {"uses": 4, "agreed": 3})
 
     def test_an_adjudication_states_its_reason(self):

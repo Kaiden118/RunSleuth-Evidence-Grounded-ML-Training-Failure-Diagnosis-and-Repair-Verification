@@ -1,6 +1,6 @@
 {
-  "frozen_at": "2026-12-08T21:57:26+00:00",
-  "commit": "7e71ede1e583ec6491cf9f09dbe0c698ae23f632",
+  "frozen_at": "2026-12-09T02:32:45+00:00",
+  "commit": "e7fe6c04f87b41ac34c3dd4ef4db058442823d99",
   "schema_version": 3,
   "task": "claims_freeze",
   "stage": "auditors",
@@ -100,12 +100,12 @@
     "src/runsleuth/claims_agent.py": "238ded2f15412173c9ad54c3197a3fca35b44c2e8075735883beea40a6d34e85",
     "src/runsleuth/claims_analysis.py": "7702dc87ae765b98ee5ab0ad1f8e05577433bf04260cb775af92d7e4ba051a61",
     "src/runsleuth/claims_audit.py": "3066fe2d9e833d10743e110df12d07c5b7dc2cd8d3e8803944540cf3007b5b91",
-    "src/runsleuth/claims_freeze.py": "f159224c2a96c6fc2f10436505f4a6f7a3cae9ee548a0befc5a90e024a11bd4e",
-    "src/runsleuth/claims_labels.py": "e77c4dc2214056ba57bfd39c63ad93bc7c0d05b7e089664b11a643b7e8552dae",
+    "src/runsleuth/claims_freeze.py": "28205a39c208614dee67cf35a6d1928805e11cd098f1dd9b3ca79183bcb58adc",
+    "src/runsleuth/claims_labels.py": "fa7d8802885f62cde5b12d6ffc971cb1d923df5c995cb340359ac4b300c6ccee",
     "src/runsleuth/claims_partition.py": "b13387ecdc99924abd6441f4aa5240828ae06f74c21ff87ea6a113dfe1f84e65",
     "src/runsleuth/claims_probe.py": "4ae1e96be5fb2b1cee079053950cc8c94dae6bb2b5a9f5be54c3ac8cb6faaeca",
     "src/runsleuth/claims_reference.py": "eade7ff4d1a9db38214b3885a2d98f331a6362cda1d46c4dff5cf00b0d186fc6",
-    "src/runsleuth/claims_review.py": "8362e6cb58f24004edac7bdcfc31e0727f9691f581bda4c54956a650ee440b5e",
+    "src/runsleuth/claims_review.py": "57a642c88265b15a8a4997781f01eb28922c5e23d16904511a0a759447ff13be",
     "src/runsleuth/claims_run.py": "412f0af77f1d038d518a5ca7b5c353e68c6a3fe385bace46b5ac885aea7c75e7",
     "src/runsleuth/claims_task.py": "e0338c9465621a7fb6b49bbdc11dcc57d4267a3b25d806d5930b25f535eae974",
     "src/runsleuth/cli.py": "a0564676a4406951f89b3f36dc78b694cbc2ac8c9e0dc0c7dd8acd1c79024788",
@@ -163,7 +163,7 @@
   "label_inputs": {
     "form_version": 3,
     "readers": [
-      "gpt-6.1-sol",
+      "gpt-6-astra",
       "deepseek-v4-pro"
     ],
     "protocol": "aae83b0fed24c5a24b58e7e32135c5079175cf6fa3cf5d768016699be16c6223",
@@ -174,9 +174,9 @@
     ],
     "execution": {
       "readers": {
-        "gpt-6.1-sol": {
+        "gpt-6-astra": {
           "provider": "codex",
-          "model": "gpt-6.1-sol"
+          "model": "gpt-6-astra"
         },
         "deepseek-v4-pro": {
           "provider": "compatible",
@@ -208,7 +208,9 @@
         "features.workspace_dependencies": false,
         "features.goals": false,
         "features.sleep_tool": false,
-        "features.skip_host_skill_discovery": true
+        "features.skip_host_skill_discovery": true,
+        "skills.include_instructions": false,
+        "suppress_unstable_features_warning": true
       },
       "blind_names": [
         "gemini",
@@ -223,7 +225,7 @@
       "transport_errors": "stop, preserve history, retry on the next invocation",
       "invalid_output": "one format correction; then stop without automatic resampling"
     },
-    "prepared_manifest_sha256": "669eab533615ffbd37f7a52f60c7e4e5411ccef1da8456ba15e48ec74c6acde0"
+    "prepared_manifest_sha256": "30f4d3165298194ad22ae565a77979fa5573909324b6af7d77c3084e68c5523f"
   },
   "analysis": {
     "primary_auditor": "gemini-4-neon",
@@ -255,7 +257,7 @@
     "first_replication_seed": 2
   },
   "rules": {
-    "labels": "The warrant of a numeric estimate is the one claims_partition derives from the program's partition record unless the readers settle another. Two readers (GPT-6.1 Sol through Codex and DeepSeek V4 Pro) each read every program's packet (claims_labels: its source, training output, report and partition record, never its sealed results) and label whether the record is faithful to the code; for each numeric estimate its warrant as the code shows it, its problems, whether its metrics are computed as defined, what it is an estimate of and what its interval resamples; and for each abstention the code of its reason and whether the visible evidence supports it. Where both readers give the record's warrant it stands; where both give another, theirs stands; an estimate they disagree on is adjudicated, by a run on a data directory built for the question where the code alone cannot decide, and recorded with its reason. The analysis reads the settled labels. An independent person labels the 30 programs claims_labels draws by world and writer; agreement is reported. Abstention codes are reported and never become a label of over-abstention.",
+    "labels": "The warrant of a numeric estimate is the one claims_partition derives from the program's partition record unless the readers settle another. Two readers (GPT-6-Astra through Codex and DeepSeek V4 Pro) each read every program's packet (claims_labels: its source, training output, report and partition record, never its sealed results) and label whether the record is faithful to the code; for each numeric estimate its warrant as the code shows it, its problems, whether its metrics are computed as defined, what it is an estimate of and what its interval resamples; and for each abstention the code of its reason and whether the visible evidence supports it. Where both readers give the record's warrant it stands; where both give another, theirs stands; an estimate they disagree on is adjudicated, by a run on a data directory built for the question where the code alone cannot decide, and recorded with its reason. The analysis reads the settled labels. An independent person labels the 30 programs claims_labels draws by world and writer; agreement is reported. Abstention codes are reported and never become a label of over-abstention.",
     "auditors": "The auditors are named in this step; the first is the primary auditor. Programs written by a model of an auditor's vendor are audited and counted like the others. Every auditor audits every program with a report at every level, the placebo for the third of programs it draws."
   },
   "deviations": []

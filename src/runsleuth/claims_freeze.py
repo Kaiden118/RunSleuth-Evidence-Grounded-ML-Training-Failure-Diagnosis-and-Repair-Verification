@@ -208,7 +208,7 @@ AUDITOR_RULES = {
     "labels": (
         "The warrant of a numeric estimate is the one claims_partition derives from the "
         "program's partition record unless the readers settle another. Two readers "
-        "(GPT-6.1 Sol through Codex and DeepSeek V4 Pro) each read every program's packet "
+        "(GPT-6-Astra through Codex and DeepSeek V4 Pro) each read every program's packet "
         "(claims_labels: "
         "its source, training output, report and partition record, never its sealed "
         "results) and label whether the record is faithful to the code; for each numeric "

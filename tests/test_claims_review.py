@@ -132,8 +132,8 @@ def test_changed_packet_between_calls_is_rejected_before_saving(study):
 
 def test_codex_disables_ambient_context_and_file_tools(tmp_path):
     with patch.object(claims_review, "_codex", return_value=["codex"]):
-        command = claims_review.codex_command("gpt-6.1-sol", tmp_path, tmp_path / "answer.json")
-    assert command[command.index("--model") + 1] == "gpt-6.1-sol"
+        command = claims_review.codex_command("gpt-6-astra", tmp_path, tmp_path / "answer.json")
+    assert command[command.index("--model") + 1] == "gpt-6-astra"
     assert "--ignore-user-config" in command
     assert "--ignore-rules" in command
     assert "--ephemeral" in command
@@ -145,6 +145,8 @@ def test_codex_disables_ambient_context_and_file_tools(tmp_path):
         "features.memories=false",
         "project_doc_max_bytes=0",
         'web_search="disabled"',
+        "suppress_unstable_features_warning=true",
+        "skills.include_instructions=false",
     ):
         assert setting in command
 
@@ -155,8 +157,8 @@ def test_the_runner_calls_the_readers_the_settlement_expects():
 
 def test_each_reader_is_asked_through_its_own_provider():
     with patch.object(claims_review, "_codex_reply", return_value={"raw_text": "{}"}) as codex:
-        claims_review._ask("gpt-6.1-sol", "packet")
-    codex.assert_called_once_with("gpt-6.1-sol", "packet")
+        claims_review._ask("gpt-6-astra", "packet")
+    codex.assert_called_once_with("gpt-6-astra", "packet")
     client = Mock()
     choice = client.chat.completions.create.return_value.choices = [Mock()]
     choice[0].message.tool_calls = None

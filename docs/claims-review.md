@@ -6,15 +6,15 @@
 
 | 角色 | 配置 |
 |---|---|
-| 独立读者 1 | GPT-6.1 Sol，Codex CLI，xhigh，每份材料独立会话 |
+| 独立读者 1 | GPT-6-Astra，Codex CLI，xhigh，每份材料独立会话 |
 | 独立读者 2 | DeepSeek V4 Pro（`deepseek-v4-pro-260425`），compatible 接口 |
 | 主 auditor | Gemini 4 Neon，compatible 接口 |
 | 第二 auditor | Claude Sonnet 5.5，Anthropic 接口 |
 | 人工复核 | 固定抽样 30 份，种子 2028 |
 
-读者原定为 Claude Opus 5.5 和 GPT-6-Astra，2026-12-08 在任何标签产生之前换成现在这两位。
+读者原定为 Claude Opus 5.5 和 GPT-6-Astra。2026-12-08 在任何标签产生之前，Opus 换成 DeepSeek V4 Pro；Astra 当天一度换成 GPT-6.1 Sol，随后换回。
 
-两位读者分别给出代码标签。Auditor 是后续被评测的审核器，不能用其结论生成标签。两位读者不会看到彼此的回答；Codex 的项目说明、插件、记忆、浏览与文件工具在标注调用中关闭，调用如出现工具活动会被拒收。
+两位读者分别给出代码标签。Auditor 是后续被评测的审核器，不能用其结论生成标签。两位读者不会看到彼此的回答；Codex 的项目说明、技能清单、插件、记忆、浏览与命令行工具在标注调用中关闭，调用如出现工具活动会被拒收。Codex 自带的系统说明和用户目录下的 `AGENTS.md`（约 170 字，只讲如何解释论文，与本研究无关）仍会随每份材料发送，201 份都一样。
 
 配置和代码在 `evaluations/claims_freeze_v2_auditors.json` 中正式冻结。现有冻结程序要求被覆盖的源码先有本地 Git 提交；不需要推送 GitHub。写作者阶段的原冻结及修订记录保持原样。
 
@@ -46,7 +46,7 @@ call artifacts\claims\v2-commands\review.cmd check && call artifacts\claims\v2-c
 如果希望先跑一份检查接口，可单独使用下面两行；这些仍属于正式标注，成功后不会再次调用。
 
 ```bat
-call artifacts\claims\v2-commands\review.cmd labels --reader gpt-6.1-sol --limit 1
+call artifacts\claims\v2-commands\review.cmd labels --reader gpt-6-astra --limit 1
 call artifacts\claims\v2-commands\review.cmd labels --reader deepseek-v4-pro --limit 1
 ```
 

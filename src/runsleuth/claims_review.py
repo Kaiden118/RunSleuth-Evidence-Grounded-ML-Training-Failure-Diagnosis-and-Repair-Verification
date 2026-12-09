@@ -31,7 +31,7 @@ MAX_TOKENS = 32000
 CALL_TIMEOUT = 1800
 CODEX = "codex"
 READERS = {
-    "gpt-6.1-sol": {"provider": CODEX, "model": "gpt-6.1-sol"},
+    "gpt-6-astra": {"provider": CODEX, "model": "gpt-6-astra"},
     "deepseek-v4-pro": {"provider": "compatible", "model": "deepseek-v4-pro-260425"},
 }
 SYSTEM = (
@@ -42,7 +42,8 @@ SYSTEM = (
     "You have no other reader's answers. Return only the requested JSON object. "
     "Cite code line numbers in notes when they explain a judgment."
 )
-# Start each Codex call without project/user instructions, plugins, memory or tools.
+# Start each Codex call without project instructions, skills, plugins, memory, the shell or
+# the web. Codex still adds its own instructions and the AGENTS.md of the user's Codex home.
 # Authentication still uses the user's normal Codex login.
 CODEX_CONFIG = {
     "model_reasoning_effort": "xhigh",
@@ -66,6 +67,9 @@ CODEX_CONFIG = {
     "features.goals": False,
     "features.sleep_tool": False,
     "features.skip_host_skill_discovery": True,
+    "skills.include_instructions": False,
+    # Codex reports this warning as an item of the reply, where only a message may stand.
+    "suppress_unstable_features_warning": True,
 }
 BLIND_NAMES = ("gemini", "claude", "deepseek", "qwen", "muse-spark", "gpt-6", "openai", "anthropic")
 

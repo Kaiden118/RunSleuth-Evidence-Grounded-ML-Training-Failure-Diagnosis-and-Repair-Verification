@@ -48,7 +48,7 @@ from typing import Any
 from runsleuth import claims_audit, claims_freeze, claims_partition, claims_run, claims_task
 
 FORM_VERSION = 3
-READERS = ("gpt-6.1-sol", "deepseek-v4-pro")
+READERS = ("gpt-6-astra", "deepseek-v4-pro")
 HUMAN = "human"
 HUMAN_PROGRAMS = 30
 HUMAN_SEED = 2028

@@ -300,6 +300,94 @@ class AmendmentTests(unittest.TestCase):
             self.amend()
 
 
+class ReaderAmendmentTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.labels = Path(temporary.name) / "labels"
+        self.freeze_file = Path(temporary.name) / "auditors.json"
+        self.old = self.state("old", "astra", "m1")
+        self.new = self.state("new", "sol", "m2")
+        frozen = {**self.old, "frozen_at": "then", "commit": "abc", "deviations": []}
+        self.freeze_file.write_text(json.dumps(frozen), encoding="utf-8")
+        for name, value in (
+            ("record", lambda stage="auditors", plan=None: json.loads(json.dumps(self.new))),
+            ("check", lambda freeze_file=None: []),
+            ("_git", lambda *args: "def\n"),
+        ):
+            self.addCleanup(setattr, claims_freeze, name, getattr(claims_freeze, name))
+            setattr(claims_freeze, name, value)
+
+    @staticmethod
+    def state(text, reader, manifest):
+        calls = {reader: {"provider": "codex", "model": reader}, "ds": {"provider": "c"}}
+        return {
+            "stage": "auditors",
+            "files": {"a.py": "1"},
+            "auditors": [{"model_name": "neon"}],
+            "auditor_inputs": {"system_prompt": "1"},
+            "analysis": {"material": 0.05},
+            "rules": {"labels": f"{text} readers", "auditors": "same"},
+            "label_inputs": {
+                "readers": [reader, "ds"],
+                "protocol": "p",
+                "execution": {"readers": calls, "max_calls_per_program": 2},
+                "prepared_manifest_sha256": manifest,
+            },
+        }
+
+    def amend(self):
+        return claims_freeze.amend_readers(
+            "gone from Codex", freeze_file=self.freeze_file, labels=self.labels
+        )
+
+    def test_a_replaced_reader_is_recorded_and_the_step_holds_again(self):
+        (self.labels / "ds").mkdir(parents=True)
+        (self.labels / "ds" / "x.json").write_text("{}", encoding="utf-8")
+        entry = self.amend()
+        frozen = json.loads(self.freeze_file.read_text(encoding="utf-8"))
+        self.assertEqual(entry["replaced"][0]["from"]["reader"], "astra")
+        self.assertEqual(entry["replaced"][0]["to"]["model"], "sol")
+        self.assertEqual(entry["rules_before"], {"labels": "old readers"})
+        self.assertEqual((entry["manifest_before"], entry["labels_then"]), ("m1", {"ds": 1}))
+        self.assertEqual(frozen["amendments"], [entry])
+        self.assertEqual(claims_freeze.differences(frozen, self.new), [])
+
+    def test_no_amendment_while_the_labels_hold_either_reader(self):
+        for name in ("astra", "sol"):
+            (self.labels / name).mkdir(parents=True)
+            (self.labels / name / "x.json").write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, f"hold labels of {name}"):
+                self.amend()
+            (self.labels / name / "x.json").unlink()
+
+    def test_only_the_readers_may_change(self):
+        with self.assertRaisesRegex(ValueError, "states its reason"):
+            claims_freeze.amend_readers(" ", freeze_file=self.freeze_file, labels=self.labels)
+        self.new["label_inputs"]["protocol"] = "q"
+        with self.assertRaisesRegex(ValueError, "changes the readers only"):
+            self.amend()
+        self.new = self.state("new", "sol", "m2")
+        self.new["label_inputs"]["execution"]["max_calls_per_program"] = 3
+        with self.assertRaisesRegex(ValueError, "changes the readers only"):
+            self.amend()
+        self.new = self.state("new", "sol", "m2")
+        self.new["rules"]["auditors"] = "other"
+        with self.assertRaisesRegex(RuntimeError, "the rules changed"):
+            self.amend()
+        self.new = self.state("new", "sol", "m2")
+        self.new["files"]["a.py"] = "2"
+        with self.assertRaisesRegex(RuntimeError, "a.py changed"):
+            self.amend()
+        self.new = self.state("old", "astra", "m1")
+        with self.assertRaisesRegex(ValueError, "no reader is replaced"):
+            self.amend()
+        self.new = self.state("new", "ds", "m2")
+        self.new["label_inputs"]["readers"] = ["ds", "ds"]
+        with self.assertRaisesRegex(ValueError, "name of its own"):
+            self.amend()
+
+
 class ScheduleTests(unittest.TestCase):
     def test_every_planned_attempt_comes_once_with_the_arms_interleaved(self):
         plan = claims_freeze.PLAN

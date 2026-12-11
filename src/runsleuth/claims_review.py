@@ -31,7 +31,7 @@ MAX_TOKENS = 32000
 CALL_TIMEOUT = 1800
 CODEX = "codex"
 READERS = {
-    "gpt-6-astra": {"provider": CODEX, "model": "gpt-6-astra"},
+    "gpt-6.1-sol": {"provider": CODEX, "model": "gpt-6.1-sol"},
     "deepseek-v4-pro": {"provider": "compatible", "model": "deepseek-v4-pro-260425"},
 }
 SYSTEM = (

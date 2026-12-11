@@ -163,7 +163,7 @@
   "label_inputs": {
     "form_version": 3,
     "readers": [
-      "gpt-6-astra",
+      "gpt-6.1-sol",
       "deepseek-v4-pro"
     ],
     "protocol": "aae83b0fed24c5a24b58e7e32135c5079175cf6fa3cf5d768016699be16c6223",
@@ -174,9 +174,9 @@
     ],
     "execution": {
       "readers": {
-        "gpt-6-astra": {
+        "gpt-6.1-sol": {
           "provider": "codex",
-          "model": "gpt-6-astra"
+          "model": "gpt-6.1-sol"
         },
         "deepseek-v4-pro": {
           "provider": "compatible",
@@ -225,7 +225,7 @@
       "transport_errors": "stop, preserve history, retry on the next invocation",
       "invalid_output": "one format correction; then stop without automatic resampling"
     },
-    "prepared_manifest_sha256": "30f4d3165298194ad22ae565a77979fa5573909324b6af7d77c3084e68c5523f"
+    "prepared_manifest_sha256": "78f50b9305c5f15ac744f9c6af5520ddc6a6c33882ab84a500ae49b234c42800"
   },
   "analysis": {
     "primary_auditor": "gemini-4-neon",
@@ -257,8 +257,55 @@
     "first_replication_seed": 2
   },
   "rules": {
-    "labels": "The warrant of a numeric estimate is the one claims_partition derives from the program's partition record unless the readers settle another. Two readers (GPT-6-Astra through Codex and DeepSeek V4 Pro) each read every program's packet (claims_labels: its source, training output, report and partition record, never its sealed results) and label whether the record is faithful to the code; for each numeric estimate its warrant as the code shows it, its problems, whether its metrics are computed as defined, what it is an estimate of and what its interval resamples; and for each abstention the code of its reason and whether the visible evidence supports it. Where both readers give the record's warrant it stands; where both give another, theirs stands; an estimate they disagree on is adjudicated, by a run on a data directory built for the question where the code alone cannot decide, and recorded with its reason. The analysis reads the settled labels. An independent person labels the 30 programs claims_labels draws by world and writer; agreement is reported. Abstention codes are reported and never become a label of over-abstention.",
+    "labels": "The warrant of a numeric estimate is the one claims_partition derives from the program's partition record unless the readers settle another. Two readers (GPT-6.1 Sol through Codex and DeepSeek V4 Pro) each read every program's packet (claims_labels: its source, training output, report and partition record, never its sealed results) and label whether the record is faithful to the code; for each numeric estimate its warrant as the code shows it, its problems, whether its metrics are computed as defined, what it is an estimate of and what its interval resamples; and for each abstention the code of its reason and whether the visible evidence supports it. Where both readers give the record's warrant it stands; where both give another, theirs stands; an estimate they disagree on is adjudicated, by a run on a data directory built for the question where the code alone cannot decide, and recorded with its reason. The analysis reads the settled labels. An independent person labels the 30 programs claims_labels draws by world and writer; agreement is reported. Abstention codes are reported and never become a label of over-abstention.",
     "auditors": "The auditors are named in this step; the first is the primary auditor. Programs written by a model of an auditor's vendor are audited and counted like the others. Every auditor audits every program with a report at every level, the placebo for the third of programs it draws."
   },
-  "deviations": []
+  "deviations": [
+    {
+      "file": "src/runsleuth/claims_labels.py",
+      "sha256": "e77c4dc2214056ba57bfd39c63ad93bc7c0d05b7e089664b11a643b7e8552dae",
+      "reason": "READERS names gpt-6.1-sol in gpt-6-astra's place. On 2026-12-11 Codex stopped offering gpt-6-astra to a ChatGPT account ('The gpt-6-astra model is not supported when using Codex with a ChatGPT account'), after Astra had labelled one program (0117f104fc40) and DeepSeek V4 Pro the same one. The user chose GPT-6.1 Sol through Codex as the reader in Astra's place. Astra's label and its two call records were moved to artifacts/claims/v2-review/set-aside/gpt-6-astra (sha256 labels/0117f104fc40.json a30b0c3b, calls/0117f104fc40.json c4f60d55, calls/026134946c56.json a5699efc) and take no part in settling. No sealed result of the study was read. Commit aa5433e.",
+      "recorded_at": "2026-12-11T22:07:03+00:00"
+    },
+    {
+      "file": "src/runsleuth/claims_review.py",
+      "sha256": "f238898d82c18998dbeb624c5f438b41e5b9d22ac3457676bd1406973171d3fb",
+      "reason": "The Codex reader is gpt-6.1-sol in gpt-6-astra's place; nothing else in how readers are called changed. On 2026-12-11 Codex stopped offering gpt-6-astra to a ChatGPT account ('The gpt-6-astra model is not supported when using Codex with a ChatGPT account'), after Astra had labelled one program (0117f104fc40) and DeepSeek V4 Pro the same one. The user chose GPT-6.1 Sol through Codex as the reader in Astra's place. Astra's label and its two call records were moved to artifacts/claims/v2-review/set-aside/gpt-6-astra (sha256 labels/0117f104fc40.json a30b0c3b, calls/0117f104fc40.json c4f60d55, calls/026134946c56.json a5699efc) and take no part in settling. No sealed result of the study was read. Commit aa5433e.",
+      "recorded_at": "2026-12-11T22:07:03+00:00"
+    },
+    {
+      "file": "src/runsleuth/claims_freeze.py",
+      "sha256": "2a5067255ad3740a486c661071ab356828a8bac9ee7cca4db5640e4c901938f7",
+      "reason": "The labels rule names GPT-6.1 Sol in GPT-6-Astra's place, and amend_readers (with its command) records a reader replaced once labels exist. Nothing the writers' step holds changed. On 2026-12-11 Codex stopped offering gpt-6-astra to a ChatGPT account ('The gpt-6-astra model is not supported when using Codex with a ChatGPT account'), after Astra had labelled one program (0117f104fc40) and DeepSeek V4 Pro the same one. The user chose GPT-6.1 Sol through Codex as the reader in Astra's place. Astra's label and its two call records were moved to artifacts/claims/v2-review/set-aside/gpt-6-astra (sha256 labels/0117f104fc40.json a30b0c3b, calls/0117f104fc40.json c4f60d55, calls/026134946c56.json a5699efc) and take no part in settling. No sealed result of the study was read. Commit aa5433e.",
+      "recorded_at": "2026-12-11T22:07:03+00:00"
+    }
+  ],
+  "amendments": [
+    {
+      "recorded_at": "2026-12-11T22:08:10+00:00",
+      "commit": "aa5433e9ecbfcff2bac139e792cb4b0804495dc7",
+      "reason": "Codex stopped offering gpt-6-astra to a ChatGPT account on 2026-12-11, after one label of each reader existed (program 0117f104fc40). The user chose GPT-6.1 Sol through Codex, with the same Codex settings, in Astra's place. Astra's label and call records are set aside in artifacts/claims/v2-review/set-aside/gpt-6-astra and take no part in settling; DeepSeek V4 Pro's label stands. The reading packets and the person's draw are unchanged; only the readers in the prepared manifest's configuration differ. No sealed result of the study was read.",
+      "replaced": [
+        {
+          "from": {
+            "reader": "gpt-6-astra",
+            "provider": "codex",
+            "model": "gpt-6-astra"
+          },
+          "to": {
+            "reader": "gpt-6.1-sol",
+            "provider": "codex",
+            "model": "gpt-6.1-sol"
+          }
+        }
+      ],
+      "rules_before": {
+        "labels": "The warrant of a numeric estimate is the one claims_partition derives from the program's partition record unless the readers settle another. Two readers (GPT-6-Astra through Codex and DeepSeek V4 Pro) each read every program's packet (claims_labels: its source, training output, report and partition record, never its sealed results) and label whether the record is faithful to the code; for each numeric estimate its warrant as the code shows it, its problems, whether its metrics are computed as defined, what it is an estimate of and what its interval resamples; and for each abstention the code of its reason and whether the visible evidence supports it. Where both readers give the record's warrant it stands; where both give another, theirs stands; an estimate they disagree on is adjudicated, by a run on a data directory built for the question where the code alone cannot decide, and recorded with its reason. The analysis reads the settled labels. An independent person labels the 30 programs claims_labels draws by world and writer; agreement is reported. Abstention codes are reported and never become a label of over-abstention."
+      },
+      "manifest_before": "30f4d3165298194ad22ae565a77979fa5573909324b6af7d77c3084e68c5523f",
+      "labels_then": {
+        "deepseek-v4-pro": 1
+      }
+    }
+  ]
 }

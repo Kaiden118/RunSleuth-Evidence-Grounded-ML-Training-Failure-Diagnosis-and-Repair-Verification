@@ -106,6 +106,7 @@ VENDORS = {
     "claude-sonnet-5.5": "anthropic",
     "claude-opus-5.5": "anthropic",
     "gemini-4-carbon": "google",
+    "gemini-4-hydrogen": "google",
     "gemini-4-argon": "google",
     "gemini-4-neon": "google",
 }

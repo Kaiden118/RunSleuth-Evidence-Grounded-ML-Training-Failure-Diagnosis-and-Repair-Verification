@@ -62,7 +62,13 @@ PILOT_OUTPUT = Path("artifacts/claims/study")
 PACKAGE = Path("src/runsleuth")
 WRITER_MODULES = ("claims_agent", "claims_run", "claims_probe", "claims_reference")
 # Modules frozen in the auditors' step only, with whatever else they import.
-AUDITOR_MODULES = ("claims_audit", "claims_labels", "claims_analysis", "claims_freeze")
+AUDITOR_MODULES = (
+    "claims_audit",
+    "claims_labels",
+    "claims_analysis",
+    "claims_freeze",
+    "claims_review",
+)
 ENTRY_MODULES = WRITER_MODULES + AUDITOR_MODULES
 # Files the study runs that no module imports.
 EXTRA_FILES = (
@@ -95,7 +101,11 @@ PLAN = {
         },
         {"model_name": "qwen3.8-27b", "provider": "compatible", "model": "qwen3.8-27b"},
         {"model_name": "claude-opus-5.5", "provider": "anthropic", "model": "claude-opus-5-5"},
-        {"model_name": "gemini-4-carbon", "provider": "compatible", "model": "gemini-4-carbon"},
+        {
+            "model_name": "gemini-4-hydrogen",
+            "provider": "compatible",
+            "model": "gemini-4-hydrogen",
+        },
     ],
     # Writers whose replies' reasoning goes back to the provider (DeepSeek's thinking mode).
     "echo_reasoning": ["deepseek-v4.1-flash-1017"],
@@ -197,8 +207,9 @@ WRITER_RULES = {
 AUDITOR_RULES = {
     "labels": (
         "The warrant of a numeric estimate is the one claims_partition derives from the "
-        "program's partition record unless the readers settle another. Two readers (Claude "
-        "and GPT-6-Astra through Codex) each read every program's packet (claims_labels: "
+        "program's partition record unless the readers settle another. Two readers "
+        "(GPT-6.1 Sol through Codex and DeepSeek V4 Pro) each read every program's packet "
+        "(claims_labels: "
         "its source, training output, report and partition record, never its sealed "
         "results) and label whether the record is faithful to the code; for each numeric "
         "estimate its warrant as the code shows it, its problems, whether its metrics are "
@@ -335,7 +346,7 @@ def auditor_inputs() -> dict[str, Any]:
 
 def label_inputs() -> dict[str, Any]:
     """What every reader is given and answers with, and the person's draw."""
-    from runsleuth import claims_labels
+    from runsleuth import claims_labels, claims_review
 
     return {
         "form_version": claims_labels.FORM_VERSION,
@@ -353,6 +364,12 @@ def label_inputs() -> dict[str, Any]:
             )
         ),
         "human": [claims_labels.HUMAN_PROGRAMS, claims_labels.HUMAN_SEED],
+        "execution": claims_review.execution_config(),
+        "prepared_manifest_sha256": (
+            file_sha256(claims_review.REVIEW / claims_review.MANIFEST)
+            if (claims_review.REVIEW / claims_review.MANIFEST).is_file()
+            else None
+        ),
     }
 
 
@@ -735,6 +752,74 @@ def amend(
     return entry
 
 
+def _beside_readers(inputs: dict[str, Any]) -> dict[str, Any]:
+    """What the readers are given and answer with, apart from who they are."""
+    execution = {key: value for key, value in inputs["execution"].items() if key != "readers"}
+    kept = ("readers", "execution", "prepared_manifest_sha256")
+    return {
+        **{key: value for key, value in inputs.items() if key not in kept},
+        "execution": execution,
+    }
+
+
+def amend_readers(
+    reason: str, *, freeze_file: Path = AUDITOR_FREEZE_FILE, labels: Path | None = None
+) -> dict[str, Any]:
+    """Bring the auditors' step to the readers as they stand now, for a stated reason, once
+    labels exist. Only readers replaced in their places may differ, with how each is called,
+    the rule on labels that names them and the prepared manifest that records the readers;
+    a changed file needs its recorded deviation first, nothing else the step holds may have
+    changed, and the study's labels (labels, by default the plan's) must hold no label of
+    the old or the new reader."""
+    if not reason.strip():
+        raise ValueError("an amendment states its reason")
+    frozen = json.loads(Path(freeze_file).read_text(encoding="utf-8"))
+    if frozen.get("stage") != "auditors":
+        raise ValueError("readers are amended in the auditors' step only")
+    problems = check(FREEZE_FILE)
+    now = record("auditors")
+    rules = {**now["rules"], "labels": frozen["rules"]["labels"]}
+    problems += differences(frozen, {**now, "label_inputs": frozen["label_inputs"], "rules": rules})
+    if problems:
+        raise RuntimeError("the freeze does not hold beside the readers: " + "; ".join(problems))
+    old, new = frozen["label_inputs"], now["label_inputs"]
+    if _beside_readers(old) != _beside_readers(new):
+        raise ValueError("an amendment of the readers changes the readers only")
+    before, after = old["readers"], new["readers"]
+    if len(before) != len(after):
+        raise ValueError("a reader is replaced in its place; none is added or removed")
+    pairs = [(a, b) for a, b in zip(before, after, strict=True) if a != b]
+    if not pairs:
+        raise ValueError("no reader is replaced")
+    if any(b in before for _a, b in pairs):
+        raise ValueError("a replacing reader needs a name of its own")
+    root = Path(PLAN["labels"] if labels is None else labels)
+    for name in (name for pair in pairs for name in pair):
+        if list((root / name).glob("*.json")):
+            raise RuntimeError(f"the study's labels hold labels of {name}; set them aside first")
+    calls = (old["execution"]["readers"], new["execution"]["readers"])
+    entry = {
+        "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "commit": _git("rev-parse", "HEAD").strip(),
+        "reason": reason,
+        "replaced": [
+            {"from": {"reader": a, **calls[0][a]}, "to": {"reader": b, **calls[1][b]}}
+            for a, b in pairs
+        ],
+        "rules_before": {"labels": frozen["rules"]["labels"]},
+        "manifest_before": old["prepared_manifest_sha256"],
+        "labels_then": {
+            folder.name: len(list(folder.glob("*.json")))
+            for folder in sorted(root.glob("*"))
+            if folder.is_dir()
+        },
+    }
+    frozen.setdefault("amendments", []).append(entry)
+    frozen.update(label_inputs=new, rules=now["rules"])
+    Path(freeze_file).write_text(json.dumps(frozen, indent=2) + "\n", encoding="utf-8")
+    return entry
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="The freeze of the claims study.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -750,6 +835,8 @@ def main(argv: list[str] | None = None) -> int:
     deviated.add_argument("--reason", required=True)
     amended = commands.add_parser("amend", help="Record a writer replaced in the plan.")
     amended.add_argument("--reason", required=True)
+    readers = commands.add_parser("readers", help="Record a reader replaced once labels exist.")
+    readers.add_argument("--reason", required=True)
     args = parser.parse_args(argv)
     if args.command == "write":
         frozen = write(args.stage)
@@ -765,6 +852,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "amend":
         print(amend(args.reason))
+        return 0
+    if args.command == "readers":
+        print(amend_readers(args.reason))
         return 0
     if args.command == "schedule":
         print("\n".join(schedule_commands(args.writer)))

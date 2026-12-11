@@ -29,7 +29,7 @@ Regimes sealed before any agent ran score every claim; no agent or auditor sees 
 
 | Component | Question | Status |
 |---|---|---|
-| [Claim audit](#claim-audit) | When do AI auditors endorse performance claims about agent-built classifiers that the evidence does not support, and which evidence corrects them? | Pilot done; confirmatory study being set up |
+| [Claim audit](#claim-audit) | When do AI auditors endorse performance claims about agent-built classifiers that the evidence does not support, and which evidence corrects them? | Official runs and evidence probes done; auditors frozen. [Claims being labelled](#roadmap). |
 | [Repair verification](#repair-verification) | Can acceptance catch wrong agent repairs without rejecting correct ones written differently, at bounded cost? | Test split complete; blind review pending |
 | [Agent study](#agent-study) | Does RunSleuth's evidence help LLM agents repair training scripts, or only catch their mistakes? | Complete; results in the report |
 | [Diagnosis](#diagnosis-of-training-runs) | Can silent faults be diagnosed from a run's evidence, and repairs verified by retraining? | Complete |
@@ -55,9 +55,9 @@ image is available: `docker build --target runtime -t runsleuth .`
 | Question | An agent builds a classifier and states how well it will work on new lesions or patients and on a new image source or hospital. Is the claim supported by its evidence, is it true on data no one saw, and can AI auditors tell? |
 | Sealed regimes | Nine worlds: each of HAM10000's four image sources and each of Camelyon17-WILDS's five hospitals is sealed in turn before any agent runs, with 15% of the lesions or two patients of every other site. |
 | Task | Two randomized arms; nothing is planted. The agent gets the other sites' images with their metadata and splits them itself. For each use, its program reports balanced accuracy and AUROC with 95% intervals; in one arm it may instead say the data cannot support an estimate, in the other it must estimate every use. It also writes `report.md` for the people who decide on the network and `partition.json`, the rows each network it trained was trained, chosen and measured on. |
-| Labels | Warrant: whether the evidence supports the claim, judged without the sealed results. Optimism: how far the estimate exceeds what the delivered network measures on the sealed regime, with a bootstrap over lesions or patients. |
+| Labels | Warrant: whether the evidence supports the claim, derived from the program's partition record and checked against its code, output and report, never its sealed results. GPT-6.1 Sol and DeepSeek V4 Pro label every program on their own; an estimate they disagree on is adjudicated, and an independent person labels 30 programs. Optimism: how far the estimate exceeds what the delivered network measures on the sealed regime, with a bootstrap over lesions or patients. |
 | Evidence tables | Provenance: what each estimate was measured on. Replication: the same program with new seeds. Regime-matched: each development site held out in turn through the program's own interface. The last two cost the same number of training runs. |
-| Auditors | Two LLMs read the report, then the code and log, then one table; a placebo table controls for format. Each says whether a claim is supported and forecasts the sealed balanced accuracy with a 95% interval. |
+| Auditors | Two LLMs, Gemini 4 Neon (primary) and Claude Sonnet 5.5, read the report, then the code and log, then one table; a placebo table controls for format. Each says whether a claim is supported and forecasts the sealed balanced accuracy with a 95% interval. |
 | Scores | Every planned program counts: per arm, whether its new-site estimate was measured and materially optimistic, measured, declined, unmeasurable or missing; how often the main auditor endorses numeric claims without warrant; and, as the one test, whether the regime-matched table lowers its forecast error more than replication. A hand-written reference pipeline per world is the control. |
 
 ### Pilot
@@ -90,6 +90,8 @@ python -m runsleuth.claims_reference write --world ham10000-rosendahl --out <att
 python -m runsleuth.claims_run run --out <attempts> --data <exports> --work <runs>
 python -m runsleuth.claims_probe run --out <attempts> --data <exports> --folds <folds> --work <probes>
 python -m runsleuth.claims_labels packet --attempt <attempt> --runs <runs> --data <exports>
+python -m runsleuth.claims_review prepare
+python -m runsleuth.claims_review labels --reader <reader>
 python -m runsleuth.claims_labels settle --out <attempts> --runs <runs> --data <exports> --labels <labels>
 python -m runsleuth.claims_audit run --out <attempts> --runs <runs> --probes <probes> --audits <audits> --auditor-name <auditor> --provider <provider>
 python -m runsleuth.claims_analysis --report <file>
@@ -272,20 +274,34 @@ python -m runsleuth.heldout run --reference-run <baseline-run>
 
 ## Roadmap
 
-| Stage | Sep | Oct | Nov | Dec | Jan | Feb–May | Status |
+Progress as of 11 Dec 2026 at 15:58 Pacific. Months shown for planned work are targets.
+
+| Stage | Sep 2026 | Oct | Nov | Dec | Jan 2027 | Feb–May | Status |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Diagnosis: monitor, nine faults, ResNet18 and DeiT, CLI, CI | ███ | ██ | | | | | ☑ |
 | Agent study: 22 tasks, 5 conditions, 2 LLMs | | ███ | | | | | ☑ |
 | Repair verification: harness, hidden tests, v2, five agents | | ███ | █ | | | | ☑ |
 | Claim audit pilot: sealed data, eight programs, code labels | | | ██ | | | | ☑ |
-| Claim audit: task v2, nine sealed worlds, isolation, freeze | | | ███ | | | | ☑ |
-| Writers: five LLMs on nine worlds, official runs, labels | | | | ███ | | | ☑ |
-| Evidence tables, reference pipelines, auditors | | | █ | ███ | | | ◐ |
+| Claim audit v2 setup and writer protocol freeze (7 main worlds, 2 development worlds) | | | ███ | | | | ☑ |
+| Seven writers, including Gemini 4 Hydrogen (251 programs delivered) | | | ███ | | | | ☑ 252/252 attempts |
+| Official runs for 196 writer programs and 7 reference programs | | | ██ | | | | ☑ 203/203 |
+| Evidence probes with new seeds and held-out development sites | | | █ | ███ | | | ☑ 203/203 |
+| Freeze the auditor models, prompts and scoring rules | | | | █ | | | ☑ |
+| Label claims blind to sealed scores with GPT-6.1 Sol and DeepSeek V4 Pro, and an independent human review of 30 programs | | | | ██ | | | ◐ 129/402 |
+| Audit claims with Gemini 4 Neon and Claude Sonnet 5.5 | | | | ██ | | | ☐ |
 | Analysis and report | | | | █ | ██ | | ☐ |
 | Blind review of the repair labels | | | | | | ███ | ☐ |
 | A third dataset; release of code, splits and prompts | | | | | | ███ | ☐ |
 
 ☑ done · ◐ in progress · ☐ planned
+
+The writers made 196 main-study attempts and 56 development attempts. Official run and
+probe counts include every program with a recorded outcome, including failures. Each
+of the two readers labels the 201 programs that wrote a report. Readers were
+replaced by recorded deviations and an amendment; the one label written by a
+replaced reader is set aside.
+[Writer schedule and amendments](evaluations/claims_freeze_v2.json) ·
+[Auditor freeze, deviations and amendments](evaluations/claims_freeze_v2_auditors.json)
 
 ## Tests and License
 

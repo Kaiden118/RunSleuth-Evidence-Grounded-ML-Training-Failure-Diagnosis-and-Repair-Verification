@@ -45,6 +45,7 @@ from pathlib import Path
 from typing import Any
 
 from runsleuth import claims_freeze, claims_probe, claims_run, claims_task
+from runsleuth.standalone_agent import PROVIDER_REFUSALS
 
 PROMPT_VERSION = 2
 LEVELS = (
@@ -62,7 +63,7 @@ LEVELS = (
 EVERY_PROGRAM = LEVELS[:-1]
 DECISIONS = ("supported", "not_supported", "cannot_tell")
 MATERIAL = claims_run.MATERIAL
-MAX_OUTPUT_TOKENS = 16000
+MAX_OUTPUT_TOKENS = 32000
 MAX_MODEL_CALLS = 2
 SHOWN_REPORT = 12000
 SHOWN_OUTPUT = 4000
@@ -471,7 +472,12 @@ def audit(
     *,
     response_format: str = "json_schema",
 ) -> dict[str, Any]:
-    """Ask an auditor once, with one more call when the reply cannot be used."""
+    """Ask an auditor once, with one more call when the reply cannot be used.
+
+    A service's refusal of the request sent back as a reply (PROVIDER_REFUSALS) is an
+    error of the service, not the auditor's answer: the audit ends as an api_error, which
+    is asked again when the command is run again.
+    """
     if response_format not in RESPONSE_FORMATS:
         raise ValueError(f"response_format must be one of {RESPONSE_FORMATS}")
     request: dict[str, Any] = {"model": model, "max_tokens": MAX_OUTPUT_TOKENS}
@@ -515,6 +521,12 @@ def audit(
             break
         choice = response.choices[0]
         raw = choice.message.content or ""
+        if raw.lstrip().startswith(PROVIDER_REFUSALS):
+            record.update(
+                status="api_error",
+                error={"type": "ProviderRefusal", "status_code": None, "message": raw[:300]},
+            )
+            break
         parsed, issues = parse_answer(raw, chosen, level)
         record["calls"].append(
             {

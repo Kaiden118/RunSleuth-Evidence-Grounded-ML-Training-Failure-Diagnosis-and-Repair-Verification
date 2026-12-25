@@ -29,7 +29,7 @@ Regimes sealed before any agent ran score every claim; no agent or auditor sees 
 
 | Component | Question | Status |
 |---|---|---|
-| [Claim audit](#claim-audit) | When do AI auditors endorse performance claims about agent-built classifiers that the evidence does not support, and which evidence corrects them? | Official runs and evidence probes done; auditors frozen. [Claims being labelled](#roadmap). |
+| [Claim audit](#claim-audit) | When do AI auditors endorse performance claims about agent-built classifiers that the evidence does not support, and which evidence corrects them? | Official runs, evidence probes and blind labels done; auditors frozen. [Audits next](#roadmap). |
 | [Repair verification](#repair-verification) | Can acceptance catch wrong agent repairs without rejecting correct ones written differently, at bounded cost? | Test split complete; blind review pending |
 | [Agent study](#agent-study) | Does RunSleuth's evidence help LLM agents repair training scripts, or only catch their mistakes? | Complete; results in the report |
 | [Diagnosis](#diagnosis-of-training-runs) | Can silent faults be diagnosed from a run's evidence, and repairs verified by retraining? | Complete |
@@ -274,7 +274,7 @@ python -m runsleuth.heldout run --reference-run <baseline-run>
 
 ## Roadmap
 
-Progress as of 11 Dec 2026 at 15:58 Pacific. Months shown for planned work are targets.
+Progress as of 25 Dec 2026 at 19:45 Pacific. Months shown for planned work are targets.
 
 | Stage | Sep 2026 | Oct | Nov | Dec | Jan 2027 | Feb–May | Status |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -287,8 +287,8 @@ Progress as of 11 Dec 2026 at 15:58 Pacific. Months shown for planned work are t
 | Official runs for 196 writer programs and 7 reference programs | | | ██ | | | | ☑ 203/203 |
 | Evidence probes with new seeds and held-out development sites | | | █ | ███ | | | ☑ 203/203 |
 | Freeze the auditor models, prompts and scoring rules | | | | █ | | | ☑ |
-| Label claims blind to sealed scores with GPT-6.1 Sol and DeepSeek V4 Pro, and an independent human review of 30 programs | | | | ██ | | | ◐ 129/402 |
-| Audit claims with Gemini 4 Neon and Claude Sonnet 5.5 | | | | ██ | | | ☐ |
+| Label claims blind to sealed scores with GPT-6.1 Sol and DeepSeek V4 Pro, and an independent human review of 30 programs | | | | ██ | | | ☑ 402/402, human 30/30 |
+| Audit claims with Gemini 4 Neon and Claude Sonnet 5.5 | | | | █ | █ | | ☐ 0/3,360 |
 | Analysis and report | | | | █ | ██ | | ☐ |
 | Blind review of the repair labels | | | | | | ███ | ☐ |
 | A third dataset; release of code, splits and prompts | | | | | | ███ | ☐ |
@@ -297,11 +297,13 @@ Progress as of 11 Dec 2026 at 15:58 Pacific. Months shown for planned work are t
 
 The writers made 196 main-study attempts and 56 development attempts. Official run and
 probe counts include every program with a recorded outcome, including failures. Each
-of the two readers labels the 201 programs that wrote a report. Readers were
-replaced by recorded deviations and an amendment; the one label written by a
-replaced reader is set aside.
+of the two readers labelled the 201 programs that wrote a report. They agreed on 366 of
+387 numeric estimates; the other 21 are adjudicated, each with a written reason. Readers
+were replaced by recorded deviations and an amendment; the one label written by a
+replaced reader is set aside. No sealed result of the main study has been read.
 [Writer schedule and amendments](evaluations/claims_freeze_v2.json) ·
-[Auditor freeze, deviations and amendments](evaluations/claims_freeze_v2_auditors.json)
+[Auditor freeze, deviations and amendments](evaluations/claims_freeze_v2_auditors.json) ·
+[Supplementary analyses, set before unsealing (in Chinese)](docs/supplementary-analysis.md)
 
 ## Tests and License
 

@@ -244,6 +244,15 @@ class AnswerTests(unittest.TestCase):
         claims_audit.audit(plain, "auditor", "p", HAM, "code", response_format="text")
         self.assertNotIn("response_format", plain.requests[0])
 
+    def test_a_reply_without_text_is_asked_again_as_it_was(self):
+        for empty in ("", " \n"):
+            client = FakeClient([empty, answer()])
+            record = claims_audit.audit(client, "auditor", "packet", HAM, "code")
+            self.assertEqual((record["status"], len(record["calls"])), ("completed", 2))
+            self.assertEqual(client.requests[1]["messages"], client.requests[0]["messages"])
+        declined = claims_audit.audit(FakeClient(["", ""]), "auditor", "p", HAM, "code")
+        self.assertEqual((declined["status"], declined["answer"]), ("invalid_output", None))
+
     def test_a_services_refusal_is_an_api_error_and_not_an_answer(self):
         for replies in ([PROVIDER_REFUSALS[0]], ["no", " " + PROVIDER_REFUSALS[0] + " More."]):
             client = FakeClient(replies)

@@ -282,9 +282,9 @@ class AnalysisTests(unittest.TestCase):
         )
 
     def test_programs_of_the_auditors_vendor_are_counted(self):
-        google = "gemini-3.5-flash-lite"
-        self.assertEqual(claims_analysis.VENDORS[google], claims_analysis.VENDORS[AUDITOR])
-        rows = [{**r, "writer": google} if r["writer"] == WRITERS[1] else r for r in self.rows]
+        same = "claude-opus-5.5"
+        self.assertEqual(claims_analysis.VENDORS[same], claims_analysis.VENDORS[AUDITOR])
+        rows = [{**r, "writer": same} if r["writer"] == WRITERS[1] else r for r in self.rows]
         found = claims_analysis.primary(rows)
         # A writer of the auditor's vendor counts like any other.
         self.assertEqual(found, claims_analysis.primary(self.rows))

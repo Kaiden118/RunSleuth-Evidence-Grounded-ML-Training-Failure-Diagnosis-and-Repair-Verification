@@ -95,14 +95,16 @@ image is available: `docker build --target runtime -t runsleuth .`
 
 ## Roadmap
 
-| Stage | When | Status |
-|---|---|:-:|
-| Diagnosis, agent study and repair verification | Sep–Nov 2026 | ☑ |
-| Claim audit: setup, pilot, 252 agent attempts, official runs and evidence probes | Nov–Dec 2026 | ☑ |
-| Claim audit: labels for 201 programs | Dec 2026 | ☑ |
-| Claim audit: 1,680 audits with Claude Sonnet 5.6 | from 26 Dec 2026 | ◐ |
-| Unsealing, analysis and report | Jan 2027 | ☐ |
-| Blind review of the repair labels; third dataset; release of code, splits and prompts | Feb–May 2027 | ☐ |
+| Stage | What it covers | When | Status |
+|---|---|---|:-:|
+| Diagnosis,&nbsp;agent&nbsp;study | Nine silent faults; 22 repair tasks, 1,100 agent episodes | Sep–Oct&nbsp;2026 | ☑ |
+| Repair&nbsp;verification | Six run-time faults, 180 repairs by five agents | Oct–Nov&nbsp;2026 | ☑ |
+| Claim&nbsp;audit:&nbsp;programs | Sealed data, frozen protocol, 252 agent attempts | Nov 2026 | ☑ |
+| Claim&nbsp;audit:&nbsp;evidence | Official runs, reruns with new seeds and held-out sites | Nov–Dec&nbsp;2026 | ☑ |
+| Claim&nbsp;audit:&nbsp;labels | Two LLM readers, human check of 30 programs | Dec 2026 | ☑ |
+| Claim&nbsp;audit:&nbsp;audits | 1,680 audits by Claude Sonnet 5.6 | From&nbsp;26&nbsp;Dec&nbsp;2026 | ◐ |
+| Claim&nbsp;audit:&nbsp;results | Sealed results opened, analysis and report | Jan 2027 | ☐ |
+| Next | Blind review of repair labels, third dataset, release | Feb–May&nbsp;2027 | ☐ |
 
 ☑ done · ◐ in progress · ☐ planned
 

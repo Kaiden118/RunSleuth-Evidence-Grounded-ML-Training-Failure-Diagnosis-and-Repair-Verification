@@ -6,11 +6,11 @@
 ![LLM](https://img.shields.io/badge/LLM-Gemini%20%7C%20ChatGPT%20%7C%20Claude%20%7C%20DeepSeek%20%7C%20Qwen%20%7C%20Muse-8E75B2)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-RunSleuth checks what LLM agents claim about the training code and models they build,
-against evidence rather than their words. An agent that builds a medical image classifier
-also states how well it will work on new patients and at a hospital it never saw. Such a
-claim can agree with the agent's own code, logs and reruns and still fail where the
-network is used.
+RunSleuth checks ML training by evidence rather than by anyone's word. It diagnoses silent
+faults, verifies the repairs LLM agents make, and now audits what agents claim about the
+models they build. An agent that builds a medical image classifier also states how well it
+will work on new patients and at a hospital it never saw. Such a claim can agree with the
+agent's own code, logs and reruns and still fail where the network is used.
 
 <p align="center"><img src="docs/claim_audit.svg" alt="Auditing the claims of an agent-built classifier" width="100%"></p>
 <p align="center"><em>Figure 1. An agent builds a classifier and states, for each use, how well it will work.

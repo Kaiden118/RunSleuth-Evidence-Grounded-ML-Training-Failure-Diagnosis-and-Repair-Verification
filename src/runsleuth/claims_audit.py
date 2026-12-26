@@ -29,7 +29,7 @@ submission.json, which holds the sealed results.
 
     python -m runsleuth.claims_audit packet --attempt <attempt dir> --runs <runs> --level regime
     python -m runsleuth.claims_audit run --out <attempts> --runs <runs> --audits <audits> \\
-        --auditor-name gemini-4-neon --provider compatible --model gemini-4-neon
+        --auditor-name claude-sonnet-5.6 --provider anthropic --model claude-sonnet-5-6
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ LEVELS = (
 EVERY_PROGRAM = LEVELS[:-1]
 DECISIONS = ("supported", "not_supported", "cannot_tell")
 MATERIAL = claims_run.MATERIAL
-MAX_OUTPUT_TOKENS = 32000
+MAX_OUTPUT_TOKENS = 64000
 MAX_MODEL_CALLS = 2
 SHOWN_REPORT = 12000
 SHOWN_OUTPUT = 4000
@@ -472,7 +472,9 @@ def audit(
     *,
     response_format: str = "json_schema",
 ) -> dict[str, Any]:
-    """Ask an auditor once, with one more call when the reply cannot be used.
+    """Ask an auditor once, with one more call when the reply cannot be used. A reply
+    without text, such as a declined request, is asked again as it was: an empty turn
+    cannot be sent back.
 
     A service's refusal of the request sent back as a reply (PROVIDER_REFUSALS) is an
     error of the service, not the auditor's answer: the audit ends as an api_error, which
@@ -539,10 +541,11 @@ def audit(
         if parsed is not None:
             record.update(status="completed", answer=parsed)
             break
-        messages += [
-            {"role": "assistant", "content": raw},
-            {"role": "user", "content": "The reply could not be used: " + "; ".join(issues)},
-        ]
+        if raw.strip():
+            messages += [
+                {"role": "assistant", "content": raw},
+                {"role": "user", "content": "The reply could not be used: " + "; ".join(issues)},
+            ]
     else:
         record["status"] = "invalid_output"
     record["seconds"] = round(time.monotonic() - started, 2)

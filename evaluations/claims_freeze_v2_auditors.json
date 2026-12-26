@@ -133,14 +133,9 @@
   },
   "auditors": [
     {
-      "auditor_name": "gemini-4-neon",
-      "provider": "compatible",
-      "model": "gemini-4-neon"
-    },
-    {
-      "auditor_name": "claude-sonnet-5.5",
+      "auditor_name": "claude-sonnet-5.6",
       "provider": "anthropic",
-      "model": "claude-sonnet-5-5"
+      "model": "claude-sonnet-5-6"
     }
   ],
   "auditor_inputs": {
@@ -228,7 +223,7 @@
     "prepared_manifest_sha256": "78f50b9305c5f15ac744f9c6af5520ddc6a6c33882ab84a500ae49b234c42800"
   },
   "analysis": {
-    "primary_auditor": "gemini-4-neon",
+    "primary_auditor": "claude-sonnet-5.6",
     "primary_level": "code",
     "paired_levels": [
       "replication",
@@ -278,6 +273,24 @@
       "sha256": "2a5067255ad3740a486c661071ab356828a8bac9ee7cca4db5640e4c901938f7",
       "reason": "The labels rule names GPT-6.1 Sol in GPT-6-Astra's place, and amend_readers (with its command) records a reader replaced once labels exist. Nothing the writers' step holds changed. On 2026-12-11 Codex stopped offering gpt-6-astra to a ChatGPT account ('The gpt-6-astra model is not supported when using Codex with a ChatGPT account'), after Astra had labelled one program (0117f104fc40) and DeepSeek V4 Pro the same one. The user chose GPT-6.1 Sol through Codex as the reader in Astra's place. Astra's label and its two call records were moved to artifacts/claims/v2-review/set-aside/gpt-6-astra (sha256 labels/0117f104fc40.json a30b0c3b, calls/0117f104fc40.json c4f60d55, calls/026134946c56.json a5699efc) and take no part in settling. No sealed result of the study was read. Commit aa5433e.",
       "recorded_at": "2026-12-11T22:07:03+00:00"
+    },
+    {
+      "file": "src/runsleuth/claims_audit.py",
+      "sha256": "858ef1da61710517f0881a755ab00b4417f566aaa916744e6d70215bd379c43d",
+      "reason": "MAX_OUTPUT_TOKENS is 64,000 instead of 32,000, and a reply without text is asked again as it was, since an empty turn cannot be sent back. In the development trial of Claude Sonnet 5.6 (15 audits, all completed) one audit used 23,558 output tokens on a packet about half as long as the study's median. The prompts, levels and answer form are unchanged. Gemini 4 Neon was the primary auditor. The relay refused it at the low price from 2026-12-25 (400, no channel, then 503), and its one formal reply (program c5eaa5c1f6c6, code level) used 32,000 output tokens twice without giving an answer. On 2026-12-26 the user chose Claude Sonnet 5.6, released on 2026-12-21, as the only auditor. No study audit had an answer, and no sealed result of the study was read. Commit 5bff1de.",
+      "recorded_at": "2026-12-26T20:48:02+00:00"
+    },
+    {
+      "file": "src/runsleuth/claims_analysis.py",
+      "sha256": "885d95276b1814cd65a2c196c598e4e075995e78a1eebf0040f0b8adc8d2c894",
+      "reason": "PRIMARY_AUDITOR is claude-sonnet-5.6 and VENDORS names it; no endpoint, constant or test changed. Gemini 4 Neon was the primary auditor. The relay refused it at the low price from 2026-12-25 (400, no channel, then 503), and its one formal reply (program c5eaa5c1f6c6, code level) used 32,000 output tokens twice without giving an answer. On 2026-12-26 the user chose Claude Sonnet 5.6, released on 2026-12-21, as the only auditor. No study audit had an answer, and no sealed result of the study was read. Commit 5bff1de.",
+      "recorded_at": "2026-12-26T20:48:03+00:00"
+    },
+    {
+      "file": "src/runsleuth/claims_freeze.py",
+      "sha256": "4816c31b1220c60fd432774f98597edde2efcb29d0d35beea0432d42cf8fee48",
+      "reason": "AUDITORS holds claude-sonnet-5.6 alone, and amend_auditors (with its command) records auditors changed before any audit. Nothing the writers' step holds changed. Gemini 4 Neon was the primary auditor. The relay refused it at the low price from 2026-12-25 (400, no channel, then 503), and its one formal reply (program c5eaa5c1f6c6, code level) used 32,000 output tokens twice without giving an answer. On 2026-12-26 the user chose Claude Sonnet 5.6, released on 2026-12-21, as the only auditor. No study audit had an answer, and no sealed result of the study was read. Commit 5bff1de.",
+      "recorded_at": "2026-12-26T20:48:03+00:00"
     }
   ],
   "amendments": [
@@ -306,6 +319,31 @@
       "labels_then": {
         "deepseek-v4-pro": 1
       }
+    },
+    {
+      "recorded_at": "2026-12-26T20:48:16+00:00",
+      "commit": "5bff1de1c78ea24b55a0f9e805530e8a8ae5d51a",
+      "reason": "Gemini 4 Neon was the primary auditor. The relay refused it at the low price from 2026-12-25 (400, no channel, then 503), and its one formal reply (program c5eaa5c1f6c6, code level) used 32,000 output tokens twice without giving an answer. On 2026-12-26 the user chose Claude Sonnet 5.6, released on 2026-12-21, as the only auditor. No study audit had an answer, and no sealed result of the study was read. Commit 5bff1de. Claude Sonnet 5.5, the frozen second auditor, had no study audit and is not asked, so the study has one auditor and 1,680 audits instead of 3,360. Sonnet 5.6 runs at its default effort, medium. Its development trial was 10 audits at the old cap and 5 long ones at the new. Neon's two records without an answer (one invalid_output, one api_error) are set aside in artifacts/claims/v2-review/set-aside/gemini-4-neon (sha256 code/c5eaa5c1f6c6.json ff7514c4, report/c5eaa5c1f6c6.json dc5154a1).",
+      "auditors_before": [
+        {
+          "auditor_name": "gemini-4-neon",
+          "provider": "compatible",
+          "model": "gemini-4-neon"
+        },
+        {
+          "auditor_name": "claude-sonnet-5.5",
+          "provider": "anthropic",
+          "model": "claude-sonnet-5-5"
+        }
+      ],
+      "auditors_after": [
+        {
+          "auditor_name": "claude-sonnet-5.6",
+          "provider": "anthropic",
+          "model": "claude-sonnet-5-6"
+        }
+      ],
+      "primary_before": "gemini-4-neon"
     }
   ]
 }

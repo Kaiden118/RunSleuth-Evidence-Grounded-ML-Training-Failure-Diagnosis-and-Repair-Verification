@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 358" width="1000" height="358" role="img" aria-labelledby="title desc" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <title id="title">Auditing the claims of an agent-built classifier</title>
-  <desc id="desc">One site of the data is sealed away. An LLM agent gets the rest, writes a training program and tries it on a small copy. The official run delivers a network, a report and a record of the rows each trained network used. For each use the report gives an estimate with a 95% interval, or says the use is not estimable. Three evidence tables are computed from the run: provenance, what each estimate was measured on; replication, the same program with new seeds; and regime-matched, each development site held out in turn. AI auditors read the report, then the code and log, then one table; they decide whether each claim is supported and forecast the sealed performance. Regimes sealed before any agent ran score every claim: its warrant, judged without the sealed results, and the forecasts of agents, auditors and fixed rules against the sealed regime.</desc>
+  <desc id="desc">One site of the data is sealed away. An LLM agent gets the rest, writes a training program and tries it on a small copy. The official run delivers a network, a report and a record of the rows each trained network used. For each use the report gives an estimate with a 95% interval, or says the use is not estimable. Three evidence tables are computed from the run: provenance, what each estimate was measured on; replication, the same program with new seeds; and regime-matched, each development site held out in turn. An AI auditor reads the report, then the code and log, then one table; it decides whether each claim is supported and forecasts the sealed performance. Regimes sealed before any agent ran score every claim: its warrant, judged without the sealed results, and the forecasts of the agents, the auditor and fixed rules against the sealed regime.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#3d3a8c"/>
@@ -29,10 +29,10 @@
   <text x="450.0" y="208" text-anchor="middle" font-size="12" fill="#5e5870">replication: the same program with new seeds</text>
   <text x="450.0" y="224" text-anchor="middle" font-size="12" fill="#5e5870">regime-matched: each development site held out in turn</text>
   <rect x="746" y="146" width="242" height="92" rx="8" fill="#eeecf8" stroke="#3d3a8c" stroke-width="1.5"/>
-  <text x="867.0" y="172" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1a26">AI auditors</text>
-  <text x="867.0" y="190" text-anchor="middle" font-size="12" fill="#5e5870">read the report, then the code</text>
+  <text x="867.0" y="172" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1a26">AI auditor</text>
+  <text x="867.0" y="190" text-anchor="middle" font-size="12" fill="#5e5870">reads the report, then the code</text>
   <text x="867.0" y="208" text-anchor="middle" font-size="12" fill="#5e5870">and log, then one table;</text>
-  <text x="867.0" y="224" text-anchor="middle" font-size="12" fill="#5e5870">decide and forecast</text>
+  <text x="867.0" y="224" text-anchor="middle" font-size="12" fill="#5e5870">decides and forecasts</text>
   <rect x="12" y="280" width="230" height="62" rx="8" fill="#ffffff" stroke="#3d3a8c" stroke-width="1.5" stroke-dasharray="5 4"/>
   <text x="127.0" y="299" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1a26">Sealed regimes</text>
   <text x="127.0" y="318" text-anchor="middle" font-size="12" fill="#5e5870">fixed before any agent ran;</text>
@@ -40,7 +40,7 @@
   <rect x="270" y="280" width="718" height="62" rx="8" fill="#ffffff" stroke="#3d3a8c" stroke-width="1.5" stroke-dasharray="5 4"/>
   <text x="629.0" y="299" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1a26">Scores per claim</text>
   <text x="629.0" y="318" text-anchor="middle" font-size="12" fill="#5e5870">warrant: does the evidence support the claim, judged without the sealed results</text>
-  <text x="629.0" y="335" text-anchor="middle" font-size="12" fill="#5e5870">forecasts of agents, auditors and fixed rules against the sealed regime</text>
+  <text x="629.0" y="335" text-anchor="middle" font-size="12" fill="#5e5870">forecasts of the agents, the auditor and fixed rules against the sealed regime</text>
   <g fill="none" stroke="#3d3a8c" stroke-width="1.5" marker-end="url(#arrow)">
     <path d="M162 67 H187"/>
     <path d="M350 67 H375"/>

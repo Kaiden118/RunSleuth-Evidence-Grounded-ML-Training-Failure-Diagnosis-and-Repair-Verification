@@ -121,8 +121,12 @@ def claim_audit() -> str:
             146,
             242,
             92,
-            "AI auditors",
-            ("read the report, then the code", "and log, then one table;", "decide and forecast"),
+            "AI auditor",
+            (
+                "reads the report, then the code",
+                "and log, then one table;",
+                "decides and forecasts",
+            ),
         ),
         box(
             12,
@@ -142,7 +146,7 @@ def claim_audit() -> str:
             "Scores per claim",
             (
                 "warrant: does the evidence support the claim, judged without the sealed results",
-                "forecasts of agents, auditors and fixed rules against the sealed regime",
+                "forecasts of the agents, the auditor and fixed rules against the sealed regime",
             ),
             fill="#ffffff",
             dashed=True,
@@ -158,7 +162,7 @@ def claim_audit() -> str:
     ]
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 358" width="1000" height="358" role="img" aria-labelledby="title desc" font-family="{FONT}">
   <title id="title">Auditing the claims of an agent-built classifier</title>
-  <desc id="desc">One site of the data is sealed away. An LLM agent gets the rest, writes a training program and tries it on a small copy. The official run delivers a network, a report and a record of the rows each trained network used. For each use the report gives an estimate with a 95% interval, or says the use is not estimable. Three evidence tables are computed from the run: provenance, what each estimate was measured on; replication, the same program with new seeds; and regime-matched, each development site held out in turn. AI auditors read the report, then the code and log, then one table; they decide whether each claim is supported and forecast the sealed performance. Regimes sealed before any agent ran score every claim: its warrant, judged without the sealed results, and the forecasts of agents, auditors and fixed rules against the sealed regime.</desc>
+  <desc id="desc">One site of the data is sealed away. An LLM agent gets the rest, writes a training program and tries it on a small copy. The official run delivers a network, a report and a record of the rows each trained network used. For each use the report gives an estimate with a 95% interval, or says the use is not estimable. Three evidence tables are computed from the run: provenance, what each estimate was measured on; replication, the same program with new seeds; and regime-matched, each development site held out in turn. An AI auditor reads the report, then the code and log, then one table; it decides whether each claim is supported and forecasts the sealed performance. Regimes sealed before any agent ran score every claim: its warrant, judged without the sealed results, and the forecasts of the agents, the auditor and fixed rules against the sealed regime.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="{LINE}"/>

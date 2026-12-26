@@ -169,14 +169,13 @@ class GuardTests(unittest.TestCase):
         self.assertLessEqual(writers, set(claims_analysis.VENDORS))
         self.assertEqual(len(writers), 7)
         self.assertEqual(claims_analysis.PRIMARY_AUDITOR, claims_freeze.AUDITORS[0]["auditor_name"])
-        # The primary auditor never reads a program of its own vendor.
         auditors = {auditor["auditor_name"] for auditor in claims_freeze.AUDITORS}
-        self.assertEqual(auditors, {"gemini-4-neon", "claude-sonnet-5.5"})
+        self.assertEqual(auditors, {"claude-sonnet-5.6"})
         self.assertLessEqual(auditors, set(claims_analysis.VENDORS))
-        # Flash-Lite and Hydrogen share the primary auditor's vendor and count like the rest.
+        # Opus 5.5 shares the primary auditor's vendor and counts like the rest.
         primary = claims_analysis.VENDORS[claims_analysis.PRIMARY_AUDITOR]
         same = {name for name in writers if claims_analysis.VENDORS[name] == primary}
-        self.assertEqual(same, {"gemini-3.5-flash-lite", "gemini-4-hydrogen"})
+        self.assertEqual(same, {"claude-opus-5.5"})
 
 
 class StepTests(unittest.TestCase):
@@ -385,6 +384,77 @@ class ReaderAmendmentTests(unittest.TestCase):
         self.new = self.state("new", "ds", "m2")
         self.new["label_inputs"]["readers"] = ["ds", "ds"]
         with self.assertRaisesRegex(ValueError, "name of its own"):
+            self.amend()
+
+
+class AuditorAmendmentTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.audits = Path(temporary.name) / "audits"
+        self.freeze_file = Path(temporary.name) / "auditors.json"
+        self.old = self.state("neon", "sonnet")
+        self.new = self.state("newer")
+        frozen = {**self.old, "frozen_at": "then", "commit": "abc", "deviations": []}
+        self.freeze_file.write_text(json.dumps(frozen), encoding="utf-8")
+        for name, value in (
+            ("record", lambda stage="auditors", plan=None: json.loads(json.dumps(self.new))),
+            ("check", lambda freeze_file=None: []),
+            ("_git", lambda *args: "def\n"),
+        ):
+            self.addCleanup(setattr, claims_freeze, name, getattr(claims_freeze, name))
+            setattr(claims_freeze, name, value)
+
+    @staticmethod
+    def state(*auditors):
+        return {
+            "stage": "auditors",
+            "files": {"a.py": "1"},
+            "auditors": [{"auditor_name": name} for name in auditors],
+            "auditor_inputs": {"system_prompt": "1"},
+            "label_inputs": {"readers": ["sol", "ds"]},
+            "analysis": {"material": 0.05, "primary_auditor": auditors[0]},
+            "rules": {"labels": "same", "auditors": "same"},
+        }
+
+    def amend(self):
+        return claims_freeze.amend_auditors(
+            "not served", freeze_file=self.freeze_file, audits=self.audits
+        )
+
+    def test_changed_auditors_are_recorded_and_the_step_holds_again(self):
+        entry = self.amend()
+        frozen = json.loads(self.freeze_file.read_text(encoding="utf-8"))
+        self.assertEqual(entry["auditors_before"], self.old["auditors"])
+        self.assertEqual(entry["auditors_after"], [{"auditor_name": "newer"}])
+        self.assertEqual(entry["primary_before"], "neon")
+        self.assertEqual(frozen["analysis"]["primary_auditor"], "newer")
+        self.assertEqual(frozen["amendments"], [entry])
+        self.assertEqual(claims_freeze.differences(frozen, self.new), [])
+
+    def test_no_amendment_once_the_study_holds_an_audit(self):
+        (self.audits / "neon" / "code").mkdir(parents=True)
+        (self.audits / "neon" / "code" / "x.json").write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "holds 1 audits; set them aside"):
+            self.amend()
+
+    def test_only_the_auditors_may_change(self):
+        with self.assertRaisesRegex(ValueError, "states its reason"):
+            claims_freeze.amend_auditors(" ", freeze_file=self.freeze_file, audits=self.audits)
+        for key, value, problem in (
+            ("analysis", {"material": 0.1, "primary_auditor": "newer"}, "the analysis changed"),
+            ("auditor_inputs", {"system_prompt": "2"}, "the auditor inputs changed"),
+            ("rules", {"labels": "same", "auditors": "other"}, "the rules changed"),
+            ("files", {"a.py": "2"}, "a.py changed"),
+        ):
+            self.new = {**self.state("newer"), key: value}
+            with self.assertRaisesRegex(RuntimeError, problem):
+                self.amend()
+        self.new = self.old
+        with self.assertRaisesRegex(ValueError, "auditors are the same"):
+            self.amend()
+        self.new = {**self.state("newer"), "analysis": self.old["analysis"]}
+        with self.assertRaisesRegex(ValueError, "is the first auditor"):
             self.amend()
 
 

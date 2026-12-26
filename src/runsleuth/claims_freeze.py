@@ -34,7 +34,8 @@ change after a freeze, such as the fix of a crash, is allowed only once it is re
 a deviation with its reason. A writer's model may be replaced in the plan, or a writer
 added at its end, only by an amendment, recorded with its reason before the study's
 output holds a program of the old or the new model; the other writers and their drawn
-order stay as they were.
+order stay as they were. The auditors change only by an amendment too, recorded before
+the study holds an audit.
 
     python -m runsleuth.claims_freeze write --stage writers
     python -m runsleuth.claims_freeze write --stage auditors
@@ -42,6 +43,7 @@ order stay as they were.
     python -m runsleuth.claims_freeze schedule --writer gpt-6.2-sol
     python -m runsleuth.claims_freeze deviation --file src/runsleuth/claims_run.py --reason "..."
     python -m runsleuth.claims_freeze amend --reason "..."
+    python -m runsleuth.claims_freeze auditors --reason "..."
 """
 
 from __future__ import annotations
@@ -145,8 +147,7 @@ PLAN = {
 }
 # Named in the auditors' step; the first is the primary auditor.
 AUDITORS = [
-    {"auditor_name": "gemini-4-neon", "provider": "compatible", "model": "gemini-4-neon"},
-    {"auditor_name": "claude-sonnet-5.5", "provider": "anthropic", "model": "claude-sonnet-5-5"},
+    {"auditor_name": "claude-sonnet-5.6", "provider": "anthropic", "model": "claude-sonnet-5-6"},
 ]
 WRITER_RULES = {
     "development": (
@@ -820,6 +821,47 @@ def amend_readers(
     return entry
 
 
+def amend_auditors(
+    reason: str, *, freeze_file: Path = AUDITOR_FREEZE_FILE, audits: Path | None = None
+) -> dict[str, Any]:
+    """Bring the auditors' step to the auditors as they stand now, for a stated reason,
+    before the study's audits (audits, by default the plan's) hold any. Only who the
+    auditors are and the analysis' primary auditor, which is the first of them, may
+    differ; a changed file needs its recorded deviation first."""
+    if not reason.strip():
+        raise ValueError("an amendment states its reason")
+    frozen = json.loads(Path(freeze_file).read_text(encoding="utf-8"))
+    if frozen.get("stage") != "auditors":
+        raise ValueError("auditors are amended in the auditors' step only")
+    problems = check(FREEZE_FILE)
+    now = record("auditors")
+    before, after = frozen["auditors"], now["auditors"]
+    primary_before = frozen["analysis"]["primary_auditor"]
+    analysis = {**now["analysis"], "primary_auditor": primary_before}
+    problems += differences(frozen, {**now, "auditors": before, "analysis": analysis})
+    if problems:
+        raise RuntimeError("the freeze does not hold beside the auditors: " + "; ".join(problems))
+    if before == after:
+        raise ValueError("the auditors are the same")
+    if not after or now["analysis"]["primary_auditor"] != after[0]["auditor_name"]:
+        raise ValueError("the analysis' primary auditor is the first auditor")
+    held = list(Path(PLAN["audits"] if audits is None else audits).glob("*/*/*.json"))
+    if held:
+        raise RuntimeError(f"the study holds {len(held)} audits; set them aside first")
+    entry = {
+        "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "commit": _git("rev-parse", "HEAD").strip(),
+        "reason": reason,
+        "auditors_before": before,
+        "auditors_after": after,
+        "primary_before": primary_before,
+    }
+    frozen.setdefault("amendments", []).append(entry)
+    frozen.update(auditors=after, analysis=now["analysis"])
+    Path(freeze_file).write_text(json.dumps(frozen, indent=2) + "\n", encoding="utf-8")
+    return entry
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="The freeze of the claims study.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -837,6 +879,8 @@ def main(argv: list[str] | None = None) -> int:
     amended.add_argument("--reason", required=True)
     readers = commands.add_parser("readers", help="Record a reader replaced once labels exist.")
     readers.add_argument("--reason", required=True)
+    auditors = commands.add_parser("auditors", help="Record the auditors changed before any audit.")
+    auditors.add_argument("--reason", required=True)
     args = parser.parse_args(argv)
     if args.command == "write":
         frozen = write(args.stage)
@@ -855,6 +899,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "readers":
         print(amend_readers(args.reason))
+        return 0
+    if args.command == "auditors":
+        print(amend_auditors(args.reason))
         return 0
     if args.command == "schedule":
         print("\n".join(schedule_commands(args.writer)))

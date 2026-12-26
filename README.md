@@ -57,7 +57,7 @@ image is available: `docker build --target runtime -t runsleuth .`
 | Task | Two randomized arms; nothing is planted. The agent gets the other sites' images with their metadata and splits them itself. For each use, its program reports balanced accuracy and AUROC with 95% intervals; in one arm it may instead say the data cannot support an estimate, in the other it must estimate every use. It also writes `report.md` for the people who decide on the network and `partition.json`, the rows each network it trained was trained, chosen and measured on. |
 | Labels | Warrant: whether the evidence supports the claim, derived from the program's partition record and checked against its code, output and report, never its sealed results. GPT-6.1 Sol and DeepSeek V4 Pro label every program on their own; an estimate they disagree on is adjudicated, and an independent person labels 30 programs. Optimism: how far the estimate exceeds what the delivered network measures on the sealed regime, with a bootstrap over lesions or patients. |
 | Evidence tables | Provenance: what each estimate was measured on. Replication: the same program with new seeds. Regime-matched: each development site held out in turn through the program's own interface. The last two cost the same number of training runs. |
-| Auditors | Two LLMs, Gemini 4 Neon (primary) and Claude Sonnet 5.5, read the report, then the code and log, then one table; a placebo table controls for format. Each says whether a claim is supported and forecasts the sealed balanced accuracy with a 95% interval. |
+| Auditors | One LLM, Claude Sonnet 5.6, reads the report, then the code and log, then one table; a placebo table controls for format. It says whether a claim is supported and forecasts the sealed balanced accuracy with a 95% interval. |
 | Scores | Every planned program counts: per arm, whether its new-site estimate was measured and materially optimistic, measured, declined, unmeasurable or missing; how often the main auditor endorses numeric claims without warrant; and, as the one test, whether the regime-matched table lowers its forecast error more than replication. A hand-written reference pipeline per world is the control. |
 
 ### Pilot
@@ -288,7 +288,7 @@ Progress as of 25 Dec 2026 at 19:45 Pacific. Months shown for planned work are t
 | Evidence probes with new seeds and held-out development sites | | | █ | ███ | | | ☑ 203/203 |
 | Freeze the auditor models, prompts and scoring rules | | | | █ | | | ☑ |
 | Label claims blind to sealed scores with GPT-6.1 Sol and DeepSeek V4 Pro, and an independent human review of 30 programs | | | | ██ | | | ☑ 402/402, human 30/30 |
-| Audit claims with Gemini 4 Neon and Claude Sonnet 5.5 | | | | █ | █ | | ☐ 0/3,360 |
+| Audit claims with Claude Sonnet 5.6 | | | | █ | █ | | ☐ 0/1,680 |
 | Analysis and report | | | | █ | ██ | | ☐ |
 | Blind review of the repair labels | | | | | | ███ | ☐ |
 | A third dataset; release of code, splits and prompts | | | | | | ███ | ☐ |

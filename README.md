@@ -22,7 +22,7 @@ Regimes sealed before any agent ran score every claim; neither the agent nor the
 | [Claim audit](#claim-audit) | Which evidence helps an AI auditor tell whether an agent's performance claim holds? | Audits under way |
 | [Repair verification](#repair-verification) | Can wrong agent repairs be caught without rejecting correct ones? | Tested; blind review of the labels pending |
 | [Diagnosis](#diagnosis) | Can silent training faults be found from a run's evidence? | Complete |
-| [Agent study](docs/earlier-studies.md#agent-study) | Does RunSleuth's evidence help agents repair code, or only catch their mistakes? | Complete; results in the report |
+| Agent study | Does RunSleuth's evidence help agents repair code, or only catch their mistakes? | Complete; results in the report |
 
 ## Claim Audit
 
@@ -41,10 +41,9 @@ The one confirmatory test compares two kinds of evidence that cost the same numb
 training runs: repeating the program with new seeds, or holding out each known site in
 turn. Which one makes the auditor's forecast for the unseen site more accurate?
 
-[Design, pilot and commands](docs/claim-audit.md) ·
-[Writer freeze](evaluations/claims_freeze_v2.json) ·
-[Auditor freeze](evaluations/claims_freeze_v2_auditors.json) ·
-[Supplementary analyses (in Chinese)](docs/supplementary-analysis.md)
+The code is in `src/runsleuth/claims_*.py`; the docstring of each module gives its
+commands. The settings were frozen before the first call:
+[writers](evaluations/claims_freeze_v2.json), [auditor](evaluations/claims_freeze_v2_auditors.json).
 
 ## Earlier Studies
 
@@ -59,7 +58,8 @@ Five LLM agents made 180 repairs of six silent faults in pathology and dermoscop
 pipelines; hidden tests found 16 of them wrong. RunSleuth v2 accepted none of the wrong
 repairs and rejected none of the 164 correct ones, sending 44 to review. The strongest LLM
 reviewer accepted 2 wrong repairs, and a calibrated metric gate 12. These results are
-preliminary until the blind review of the labels.
+preliminary until the blind review of the labels, and cover two ResNet18 image
+classification pipelines only.
 
 <p align="center"><img src="docs/results.svg" alt="Test results on the agent repairs" width="100%"></p>
 <p align="center"><em>Figure 3. Rates on the agent repairs with 95% intervals. Where a verifier made no error
@@ -80,8 +80,6 @@ but its evidence does not:
 ```bash
 runsleuth diagnose --run examples/frozen_head/run_report.json --reference examples/clean/run_report.json --no-llm
 ```
-
-[Benchmarks, full results, limits and commands of the earlier studies](docs/earlier-studies.md)
 
 ## Installation
 

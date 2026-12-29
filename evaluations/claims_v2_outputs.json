@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task": "claims_outputs",
+  "recorded_at": "2026-12-29T22:22:00+00:00",
+  "status": "recorded after the last audit and before any sealed result of the main study was read",
+  "how": "Each group has a list with one line per file, '<sha256>  <path>', sorted by path, as sha256sum prints it. The SHA-256 here is that of the list.",
+  "groups": {
+    "attempts": {
+      "holds": "every attempt's program, record, settled labels, probe results and sealed results",
+      "files": 1018,
+      "sha256": "065a576ea366798aac9c4dfb3c28718e4054991e520136e3f458dac4c15ac382"
+    },
+    "audits": {
+      "holds": "the auditor's answer for each of the 1,680 audits",
+      "files": 1680,
+      "sha256": "29c2e4406fbf8bf62487b20e1a173fab8f42f01f1ae9c5b13d98694644489bde"
+    },
+    "labels": {
+      "holds": "both readers' labels and the adjudications",
+      "files": 433,
+      "sha256": "0f58b0cc1706e300f6e0d1d0483ccd05038378bd35fe03fdc4974494ae77712d"
+    },
+    "review": {
+      "holds": "the packets, the readers' answers, the human check and the corrections of the label check",
+      "files": 838,
+      "sha256": "8539b5150d818b3a44ca221c8be2e4a08102bfc42a6456718e4dc9192a45646d"
+    },
+    "runs": {
+      "holds": "the official runs: programs, reports, partition records and predictions, without weights and images",
+      "files": 1649,
+      "sha256": "debe9757dd84f6a3ad3e5e778cf25db65561196c85e11deb416c2930e2293f0f"
+    }
+  }
+}

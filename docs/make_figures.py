@@ -1,4 +1,5 @@
-"""Writes docs/claim_audit.svg (the claim audit), docs/overview.svg (repair verification) and
+"""Writes docs/claim_audit.svg (the claim audit), docs/claim_results.svg (its results, from the
+reports of claims_analysis and claims_supplement), docs/overview.svg (repair verification) and
 docs/results.svg (test results on the agent repairs, from artifacts/candidates/test/scores.json).
 Same style as docs/pipeline.svg."""
 
@@ -253,11 +254,123 @@ def results(scores: dict) -> str:
 """
 
 
+LEVELS = (
+    ("report", "Report only"),
+    ("code", "Code and log"),
+    ("checklist", "Code, checklist"),
+    ("requirements", "Code, needed evidence first"),
+    ("provenance", "Code, provenance table"),
+    ("replication", "Code, replication table"),
+    ("regime", "Code, held-out-site table"),
+    ("both", "Code, provenance and held-out"),
+)
+# Lighter than LINE, which is too dark for a mark beside ACCENT.
+WITH_WARRANT = "#4a4db0"
+
+
+def claim_results(analysis: dict, supplement: dict) -> str:
+    """New-site claims: what the auditor endorsed, and how far its forecasts were off."""
+    levels = analysis["main"]["levels"]["new_site"]
+    rules = supplement["simple_rules"]["new_site"]["claims"]
+    errors, claims = rules["error"], rules["common"]
+    label_right, x1, w1, x2, w2 = 212, 236, 330, 636, 330
+    top, row_h, n = 76, 30, len(LEVELS)
+    axis_y = top + row_h * n + 8
+    height = axis_y + 34
+    first = levels["claude-sonnet-5.6/code"]
+    without, supported = first["without_warrant"], first["with_warrant"]
+    out = [
+        f'<text x="{x1}" y="26" font-size="13" font-weight="600" fill="{INK}">'
+        "Claims the auditor called supported</text>",
+        f'<text x="{x2}" y="26" font-size="13" font-weight="600" fill="{INK}">'
+        "Error of its forecast of balanced accuracy</text>",
+        f'<circle cx="{x1 + 5}" cy="46" r="5" fill="{ACCENT}"/>',
+        f'<text x="{x1 + 15}" y="50" font-size="12" fill="{MUTED}">without warrant ({without})</text>',
+        f'<circle cx="{x1 + 157}" cy="46" r="5" fill="{WITH_WARRANT}"/>',
+        f'<text x="{x1 + 167}" y="50" font-size="12" fill="{MUTED}">with warrant and borne out ({supported})</text>',
+        f'<text x="{x2}" y="50" font-size="12" fill="{MUTED}">mean over {claims} claims, 95% interval</text>',
+    ]
+    for t in (0, 0.25, 0.5, 0.75, 1.0):
+        x = x1 + w1 * t
+        out.append(
+            f'<line x1="{x}" y1="{top}" x2="{x}" y2="{axis_y}" stroke="{GRID}" stroke-width="1"/>'
+        )
+        out.append(
+            f'<text x="{x}" y="{axis_y + 18}" text-anchor="middle" font-size="11" '
+            f'fill="{MUTED}">{int(t * 100)}%</text>'
+        )
+    span = 0.12
+    for t in (0, 0.03, 0.06, 0.09, 0.12):
+        x = x2 + w2 * t / span
+        out.append(
+            f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" y2="{axis_y}" stroke="{GRID}" stroke-width="1"/>'
+        )
+        out.append(
+            f'<text x="{x:.1f}" y="{axis_y + 18}" text-anchor="middle" font-size="11" '
+            f'fill="{MUTED}">{t:.2f}</text>'
+        )
+    own = x2 + w2 * errors["claim"]["value"] / span
+    out.append(
+        f'<line x1="{own:.1f}" y1="{top - 6}" x2="{own:.1f}" y2="{axis_y}" stroke="{MUTED}" '
+        f'stroke-width="1.5" stroke-dasharray="4 3"/>'
+    )
+    out.append(
+        f'<text x="{own:.1f}" y="{top - 11}" text-anchor="middle" font-size="11" '
+        f'fill="{MUTED}">the agent\'s own claim</text>'
+    )
+    for i, (level, label) in enumerate(LEVELS):
+        y = top + row_h * i + 15
+        found, error = levels[f"claude-sonnet-5.6/{level}"], errors[level]
+        low, high = found["endorsed_without_warrant"], found["endorsed_with_warrant"]
+        out.append(
+            f'<text x="{label_right}" y="{y + 4}" text-anchor="end" font-size="13" '
+            f'fill="{INK}">{label}</text>'
+        )
+        out.append(
+            f'<line x1="{x1 + w1 * low:.1f}" y1="{y}" x2="{x1 + w1 * high:.1f}" y2="{y}" '
+            f'stroke="#c9c5d8" stroke-width="2"/>'
+        )
+        for value, colour, side in ((low, ACCENT, -1), (high, WITH_WARRANT, 1)):
+            x = x1 + w1 * value
+            out.append(
+                f'<circle cx="{x:.1f}" cy="{y}" r="5" fill="{colour}" stroke="#ffffff" stroke-width="2"/>'
+            )
+            anchor = "end" if side < 0 else "start"
+            out.append(
+                f'<text x="{x + 10 * side:.1f}" y="{y + 4}" text-anchor="{anchor}" font-size="11" '
+                f'fill="{MUTED}">{value:.0%}</text>'
+            )
+        a, b = x2 + w2 * error["low"] / span, x2 + w2 * error["high"] / span
+        out.append(
+            f'<line x1="{a:.1f}" y1="{y}" x2="{b:.1f}" y2="{y}" stroke="{WITH_WARRANT}" '
+            f'stroke-width="2" stroke-linecap="round"/>'
+        )
+        out.append(
+            f'<circle cx="{x2 + w2 * error["value"] / span:.1f}" cy="{y}" r="5" fill="{WITH_WARRANT}" '
+            f'stroke="#ffffff" stroke-width="2"/>'
+        )
+    body = "\n  ".join(out)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 {height}" width="1000" height="{height}" role="img" aria-labelledby="title desc" font-family="{FONT}">
+  <title id="title">What the auditor made of the claims about an unseen site</title>
+  <desc id="desc">For each of eight sets of evidence, the share of the {without} claims without warrant and of the {supported} claims with warrant that the sealed data bore out, that the auditor called supported, and the mean absolute error of its forecast of the sealed balanced accuracy over {claims} claims with its 95% interval, beside the error of the agent's own claim. With the code and log the auditor called {first["endorsed_without_warrant"]:.0%} of the claims without warrant supported; no set of evidence brought the forecast error clearly below that of the agent's own claim.</desc>
+  <rect x="0" y="0" width="1000" height="{height}" rx="10" fill="#ffffff"/>
+  {body}
+</svg>
+"""
+
+
 if __name__ == "__main__":
     scores = json.loads(Path("artifacts/candidates/test/scores.json").read_text(encoding="utf-8"))[
         "verifiers"
     ]
+    claims = [
+        json.loads(Path(f"artifacts/claims/v2-{name}.json").read_text(encoding="utf-8"))
+        for name in ("analysis", "supplement")
+    ]
     Path("docs/claim_audit.svg").write_text(claim_audit(), encoding="utf-8", newline="\n")
+    Path("docs/claim_results.svg").write_text(
+        claim_results(*claims), encoding="utf-8", newline="\n"
+    )
     Path("docs/overview.svg").write_text(overview(), encoding="utf-8", newline="\n")
     Path("docs/results.svg").write_text(results(scores), encoding="utf-8", newline="\n")
     print("ok")

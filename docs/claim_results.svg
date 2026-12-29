@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 358" width="1000" height="358" role="img" aria-labelledby="title desc" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="title">What the auditor made of the claims about an unseen site</title>
+  <desc id="desc">For each of eight sets of evidence, the share of the 87 claims without warrant and of the 82 claims with warrant that the sealed data bore out, that the auditor called supported, and the mean absolute error of its forecast of the sealed balanced accuracy over 176 claims with its 95% interval, beside the error of the agent's own claim. With the code and log the auditor called 54% of the claims without warrant supported; no set of evidence brought the forecast error clearly below that of the agent's own claim.</desc>
+  <rect x="0" y="0" width="1000" height="358" rx="10" fill="#ffffff"/>
+  <text x="236" y="26" font-size="13" font-weight="600" fill="#1d1a26">Claims the auditor called supported</text>
+  <text x="636" y="26" font-size="13" font-weight="600" fill="#1d1a26">Error of its forecast of balanced accuracy</text>
+  <circle cx="241" cy="46" r="5" fill="#b8325f"/>
+  <text x="251" y="50" font-size="12" fill="#5e5870">without warrant (87)</text>
+  <circle cx="393" cy="46" r="5" fill="#4a4db0"/>
+  <text x="403" y="50" font-size="12" fill="#5e5870">with warrant and borne out (82)</text>
+  <text x="636" y="50" font-size="12" fill="#5e5870">mean over 176 claims, 95% interval</text>
+  <line x1="236" y1="76" x2="236" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="236" y="342" text-anchor="middle" font-size="11" fill="#5e5870">0%</text>
+  <line x1="318.5" y1="76" x2="318.5" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="318.5" y="342" text-anchor="middle" font-size="11" fill="#5e5870">25%</text>
+  <line x1="401.0" y1="76" x2="401.0" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="401.0" y="342" text-anchor="middle" font-size="11" fill="#5e5870">50%</text>
+  <line x1="483.5" y1="76" x2="483.5" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="483.5" y="342" text-anchor="middle" font-size="11" fill="#5e5870">75%</text>
+  <line x1="566.0" y1="76" x2="566.0" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="566.0" y="342" text-anchor="middle" font-size="11" fill="#5e5870">100%</text>
+  <line x1="636.0" y1="76" x2="636.0" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="636.0" y="342" text-anchor="middle" font-size="11" fill="#5e5870">0.00</text>
+  <line x1="718.5" y1="76" x2="718.5" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="718.5" y="342" text-anchor="middle" font-size="11" fill="#5e5870">0.03</text>
+  <line x1="801.0" y1="76" x2="801.0" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="801.0" y="342" text-anchor="middle" font-size="11" fill="#5e5870">0.06</text>
+  <line x1="883.5" y1="76" x2="883.5" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="883.5" y="342" text-anchor="middle" font-size="11" fill="#5e5870">0.09</text>
+  <line x1="966.0" y1="76" x2="966.0" y2="324" stroke="#e6e4ee" stroke-width="1"/>
+  <text x="966.0" y="342" text-anchor="middle" font-size="11" fill="#5e5870">0.12</text>
+  <line x1="835.5" y1="70" x2="835.5" y2="324" stroke="#5e5870" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="835.5" y="65" text-anchor="middle" font-size="11" fill="#5e5870">the agent's own claim</text>
+  <text x="212" y="95" text-anchor="end" font-size="13" fill="#1d1a26">Report only</text>
+  <line x1="399.1" y1="91" x2="429.2" y2="91" stroke="#c9c5d8" stroke-width="2"/>
+  <circle cx="399.1" cy="91" r="5" fill="#b8325f" stroke="#ffffff" stroke-width="2"/>
+  <text x="389.1" y="95" text-anchor="end" font-size="11" fill="#5e5870">49%</text>
+  <circle cx="429.2" cy="91" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="439.2" y="95" text-anchor="start" font-size="11" fill="#5e5870">59%</text>
+  <line x1="818.6" y1="91" x2="866.0" y2="91" stroke="#4a4db0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="842.7" cy="91" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="212" y="125" text-anchor="end" font-size="13" fill="#1d1a26">Code and log</text>
+  <line x1="414.3" y1="121" x2="493.6" y2="121" stroke="#c9c5d8" stroke-width="2"/>
+  <circle cx="414.3" cy="121" r="5" fill="#b8325f" stroke="#ffffff" stroke-width="2"/>
+  <text x="404.3" y="125" text-anchor="end" font-size="11" fill="#5e5870">54%</text>
+  <circle cx="493.6" cy="121" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="503.6" y="125" text-anchor="start" font-size="11" fill="#5e5870">78%</text>
+  <line x1="815.1" y1="121" x2="857.2" y2="121" stroke="#4a4db0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="836.0" cy="121" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="212" y="155" text-anchor="end" font-size="13" fill="#1d1a26">Code, checklist</text>
+  <line x1="437.0" y1="151" x2="513.7" y2="151" stroke="#c9c5d8" stroke-width="2"/>
+  <circle cx="437.0" cy="151" r="5" fill="#b8325f" stroke="#ffffff" stroke-width="2"/>
+  <text x="427.0" y="155" text-anchor="end" font-size="11" fill="#5e5870">61%</text>
+  <circle cx="513.7" cy="151" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="523.7" y="155" text-anchor="start" font-size="11" fill="#5e5870">84%</text>
+  <line x1="809.8" y1="151" x2="858.6" y2="151" stroke="#4a4db0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="833.4" cy="151" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="212" y="185" text-anchor="end" font-size="13" fill="#1d1a26">Code, needed evidence first</text>
+  <line x1="365.0" y1="181" x2="453.3" y2="181" stroke="#c9c5d8" stroke-width="2"/>
+  <circle cx="365.0" cy="181" r="5" fill="#b8325f" stroke="#ffffff" stroke-width="2"/>
+  <text x="355.0" y="185" text-anchor="end" font-size="11" fill="#5e5870">39%</text>
+  <circle cx="453.3" cy="181" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="463.3" y="185" text-anchor="start" font-size="11" fill="#5e5870">66%</text>
+  <line x1="812.2" y1="181" x2="860.1" y2="181" stroke="#4a4db0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="835.0" cy="181" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="212" y="215" text-anchor="end" font-size="13" fill="#1d1a26">Code, provenance table</text>
+  <line x1="433.2" y1="211" x2="473.4" y2="211" stroke="#c9c5d8" stroke-width="2"/>
+  <circle cx="433.2" cy="211" r="5" fill="#b8325f" stroke="#ffffff" stroke-width="2"/>
+  <text x="423.2" y="215" text-anchor="end" font-size="11" fill="#5e5870">60%</text>
+  <circle cx="473.4" cy="211" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="483.4" y="215" text-anchor="start" font-size="11" fill="#5e5870">72%</text>
+  <line x1="814.8" y1="211" x2="864.3" y2="211" stroke="#4a4db0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="838.7" cy="211" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="212" y="245" text-anchor="end" font-size="13" fill="#1d1a26">Code, replication table</text>
+  <line x1="444.6" y1="241" x2="453.3" y2="241" stroke="#c9c5d8" stroke-width="2"/>
+  <circle cx="444.6" cy="241" r="5" fill="#b8325f" stroke="#ffffff" stroke-width="2"/>
+  <text x="434.6" y="245" text-anchor="end" font-size="11" fill="#5e5870">63%</text>
+  <circle cx="453.3" cy="241" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="463.3" y="245" text-anchor="start" font-size="11" fill="#5e5870">66%</text>
+  <line x1="806.9" y1="241" x2="853.2" y2="241" stroke="#4a4db0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="829.5" cy="241" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="212" y="275" text-anchor="end" font-size="13" fill="#1d1a26">Code, held-out-site table</text>
+  <line x1="433.2" y1="271" x2="461.4" y2="271" stroke="#c9c5d8" stroke-width="2"/>
+  <circle cx="433.2" cy="271" r="5" fill="#b8325f" stroke="#ffffff" stroke-width="2"/>
+  <text x="423.2" y="275" text-anchor="end" font-size="11" fill="#5e5870">60%</text>
+  <circle cx="461.4" cy="271" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="471.4" y="275" text-anchor="start" font-size="11" fill="#5e5870">68%</text>
+  <line x1="820.3" y1="271" x2="863.0" y2="271" stroke="#4a4db0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="841.2" cy="271" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="212" y="305" text-anchor="end" font-size="13" fill="#1d1a26">Code, provenance and held-out</text>
+  <line x1="425.7" y1="301" x2="457.3" y2="301" stroke="#c9c5d8" stroke-width="2"/>
+  <circle cx="425.7" cy="301" r="5" fill="#b8325f" stroke="#ffffff" stroke-width="2"/>
+  <text x="415.7" y="305" text-anchor="end" font-size="11" fill="#5e5870">57%</text>
+  <circle cx="457.3" cy="301" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+  <text x="467.3" y="305" text-anchor="start" font-size="11" fill="#5e5870">67%</text>
+  <line x1="816.4" y1="301" x2="857.5" y2="301" stroke="#4a4db0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="836.8" cy="301" r="5" fill="#4a4db0" stroke="#ffffff" stroke-width="2"/>
+</svg>

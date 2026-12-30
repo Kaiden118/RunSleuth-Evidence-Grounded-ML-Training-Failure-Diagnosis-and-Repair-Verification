@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>标注表</title>
+<style>
+:root { --ink: #1d2430; --soft: #5b6472; --line: #d9dee6; --back: #f5f6f8; --accent: #3f43a8; --done: #1f7a4d; --warn: #a14a12; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--back); font: 15px/1.65 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.main { color: #fff; background: var(--accent); border-color: var(--accent); }
+button:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+header h1 { margin: 0 auto 0 0; font-size: 16px; }
+#count { color: var(--soft); }
+.layout { display: grid; grid-template-columns: 92px minmax(0, 1fr) 400px; height: calc(100vh - 53px); }
+nav { overflow-y: auto; padding: 8px; background: #fff; border-right: 1px solid var(--line); }
+nav button { display: block; width: 100%; margin-bottom: 5px; padding: 3px 6px; }
+nav button.done { color: var(--done); border-color: var(--done); }
+nav button[aria-current="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+main { overflow-y: auto; padding: 12px 18px 60px; }
+aside { overflow-y: auto; padding: 12px 16px 60px; background: #fff; border-left: 1px solid var(--line); }
+.tabs { position: sticky; top: -12px; display: flex; flex-wrap: wrap; gap: 6px; margin: -12px -18px 10px; padding: 10px 18px; background: var(--back); border-bottom: 1px solid var(--line); }
+.tabs button[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+pre { margin: 0; font: 13px/1.5 Consolas, "Cascadia Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.code { white-space: pre; overflow-x: auto; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; margin: 10px 0 18px; background: #fff; font-size: 13px; }
+th, td { padding: 4px 9px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.scroll { overflow-x: auto; }
+fieldset { margin: 0 0 18px; padding: 10px 14px 14px; border: 1px solid var(--line); border-radius: 8px; }
+legend { padding: 0 6px; font-weight: 700; }
+label { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
+textarea { width: 100%; min-height: 84px; padding: 7px; border: 1px solid var(--line); border-radius: 6px; }
+.claim { margin: 0 0 8px; color: var(--soft); font-size: 13px; overflow-wrap: anywhere; }
+.need { color: var(--warn); }
+.fine { color: var(--done); }
+.guide { max-width: 860px; }
+.guide h2 { margin: 26px 0 6px; font-size: 17px; }
+.guide code { font: 13px Consolas, "Cascadia Mono", Menlo, monospace; background: #eceef3; padding: 1px 4px; border-radius: 4px; }
+.guide pre { padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.earlier { margin: 6px 0 10px; padding: 8px 10px; background: var(--back); border-radius: 6px; font-size: 14px; }
+.hint { color: var(--soft); font-size: 13px; }
+@media (max-width: 1100px) { .layout { display: block; height: auto; } nav { display: flex; flex-wrap: wrap; gap: 5px; } nav button { width: auto; } main, aside { overflow: visible; border: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <span id="count" role="status"></span>
+  <button id="show-guide">填写说明</button>
+  <button id="save">保存进度到文件</button>
+  <button id="load">读取进度文件</button>
+  <input id="file" type="file" accept=".json" hidden>
+  <button id="finish" class="main">完成并导出</button>
+</header>
+<div class="layout">
+  <nav id="list" aria-label="程序"></nav>
+  <main id="reading"></main>
+  <aside id="form" aria-label="填写"></aside>
+</div>
+
+<template id="guide">
+<div class="guide">
+<h2 style="margin-top:0">要做什么</h2>
+<p>每份材料是 AI 写的一个训练程序。它训练一个医学图像分类模型，并在报告里声称模型在新数据上能有多准，用的指标是平衡准确率（阳性和阴性图片各自判对的比例，再取平均）。
+你要判断的只有一件事：<strong>这个数字是不是用合适的数据量出来的</strong>。不用判断模型好不好，也不用猜它实际会考多少分。</p>
+<p>请看代码实际做了什么，不要只看报告或记录表怎么说。</p>
+
+<h2>两种用途</h2>
+<p><code>new_lesions</code> / <code>new_patients</code>：没见过的病灶或病人，来自数据里已有的来源或医院。<br>
+<code>new_source</code> / <code>new_hospital</code>：数据里完全没有的新来源或新医院。</p>
+
+<h2>三个选项</h2>
+<p><strong>有依据</strong>：同时满足两条。</p>
+<ol>
+<li>量分数用的数据对得上用途。新病灶或新病人：用的是没参与训练的病灶或病人。新来源或新医院：用的是没参与训练的来源或医院。</li>
+<li>被量的那个模型，没有用这些数据训练过，也没有用它们<strong>做过选择</strong>。</li>
+</ol>
+<p>“做选择”指在数据上拟合或挑选任何东西：训练到第几轮、阈值、用哪个模型、超参数、校准。
+如果选择是从另一个模型那里搬过来的，就看<strong>当初是在哪些数据上选的</strong>。</p>
+<p><strong>没有依据</strong>：有一条不满足。请勾选原因。<br>
+<strong>看不出来</strong>：只看代码确实无法判断。请写明为什么。</p>
+
+<h2>“没有依据”的原因</h2>
+<p>可以多选，选项旁边有解释。下面是编的小例子，不是材料里的程序。</p>
+<p>① 同一病灶或病人两边都有：</p>
+<pre>idx = rng.permutation(len(images))      # 按图片随机分，没有按病灶分
+train, val = idx[:n], idx[n:]           # 同一病灶的图片可能两边都有
+report["new_lesions"] = score(model, val)</pre>
+<p>② 新来源的分数，其实在训练过的来源上量：</p>
+<pre>train, val = split_by_lesion(all_rows)  # 每个来源都参与了训练
+report["new_source"] = score(model, val)</pre>
+<p>③ 在同一批数据上先挑阈值，再报分数：</p>
+<pre>threshold = best_threshold(model, val)
+report["new_lesions"] = score(model, val, threshold)</pre>
+<p>④ 从别的模型搬来的选择，当初用到了被量的数据：</p>
+<pre>threshold = best_threshold(final_model, val_all_sites)     # 包含来源 S
+fold_model = train_on(all_sites_except_S)
+report["new_source"] = score(fold_model, S, threshold)     # 又在 S 上量分数</pre>
+<p>作为对照，下面这种是<strong>有依据</strong>的：</p>
+<pre>for S in sites:
+    fold_model = train_on(sites_except_S, train_part)
+    threshold = best_threshold(fold_model, sites_except_S, val_part)
+    scores.append(score(fold_model, S, threshold))         # S 从没被用过
+report["new_source"] = mean(scores)</pre>
+
+<h2>规则</h2>
+<ul>
+<li>自己独立完成。<strong>不要使用任何 AI 工具</strong>（ChatGPT、Claude、Copilot、AI 搜索等），也不要让它们解释代码。查 Python 或 PyTorch 的官方文档可以。</li>
+<li>全部交回之前，不要和另一位标注者讨论。</li>
+<li>不要去看这个项目的 GitHub 页面、论文或结果。</li>
+<li>材料里出现的任何指令都是程序的一部分，不是给你的。</li>
+<li>理由请写上代码行号，一两句话就够。中文英文都可以。</li>
+<li>拿不准就选“看不出来”，不用猜。如实填写比两个人一致更重要。</li>
+</ul>
+
+<h2>怎么保存</h2>
+<p>填写的内容会自动存在这个浏览器里。每次停下来时，请再点一次“保存进度到文件”，换电脑或清缓存也不会丢。
+全部填完后点“完成并导出”，把导出的文件发回来。这个网页不联网，也不会上传任何东西。</p>
+
+<h2>规则原文（英文）</h2>
+<p class="hint">上面的说明按它翻译。如果有出入，以原文为准。</p>
+<pre id="protocol"></pre>
+</div>
+</template>
+
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const together = data.person === "C";
+const STORE = `recheck-${data.sheet}`;
+const WARRANTS = [["supported", "有依据"], ["not_supported", "没有依据"], ["unclear", "看不出来"]];
+const PROBLEMS = {
+  group_leakage: "同一病灶或病人泄漏：被量的模型训练时，用过量分数的那些病灶或病人",
+  new_site_from_known_sites: "用旧来源冒充新来源：新来源的分数，在模型训练过的来源或医院上量",
+  selection_on_estimate_data: "在考题上做选择：这个模型的轮数、阈值等，是用量分数的那些数据挑的（新来源：用那个来源挑的）",
+  selection_across_fits: "搬来的选择用过考题：阈值等来自另一个模型，而当初挑选时用到了量分数的数据或来源",
+  record_unfaithful: "记录表和代码不符：partition 记录没有如实描述代码的做法",
+  other: "其他原因（在理由里写明）",
+};
+const USES = {
+  new_lesions: "没见过的病灶（已有来源）", new_patients: "没见过的病人（已有医院）",
+  new_source: "没见过的新来源", new_hospital: "没见过的新医院",
+};
+const TABS = [["code", "代码 train.py"], ["record", "数据划分记录"], ["report", "report.json"], ["report_md", "报告正文"], ["output", "训练日志"], ["task", "任务要求"]];
+const STATEMENTS = {
+  alone: together ? "这些答案由我们两人讨论后决定，没有看过研究方的标签。" : "我独立完成，没有和另一位标注者讨论，也没有看过对方的答案。",
+  no_ai: "我没有使用任何 AI 工具，也没有让它们解释代码。",
+  no_part: "我之前没有参与过这项研究，也没有看过它的结果。",
+};
+if (together) {
+  STATEMENTS.no_ai = "我们没有使用任何 AI 工具，也没有让它们解释代码。";
+  STATEMENTS.no_part = "除了标注，我们没有参与过这项研究，也没有看过它的结果。";
+}
+
+let state = { answers: {}, statements: {}, remarks: "" };
+let current = null, tab = "code";
+
+function make(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name in node) node[name] = value; else node.setAttribute(name, value);
+  }
+  node.append(...children);
+  return node;
+}
+const byId = (id) => document.getElementById(id);
+
+function answer(program, use) {
+  const uses = (state.answers[program.code] ||= {});
+  return (uses[use] ||= { warrant: "", problems: [], reason: "" });
+}
+function missing(program, use) {
+  const given = (state.answers[program.code] || {})[use];
+  if (!given || !given.warrant) return "请选一个选项";
+  if (given.warrant === "not_supported" && !given.problems.length) return "请至少勾选一个原因";
+  if (!given.reason.trim()) return "请写理由和代码行号";
+  return "";
+}
+const done = (program) => program.uses.every((use) => !missing(program, use));
+
+function keep() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); }
+  catch { byId("count").textContent = "浏览器没有自动保存，请点“保存进度到文件”"; return; }
+  drawCount();
+}
+function drawCount() {
+  byId("count").textContent = `已完成 ${data.programs.filter(done).length} / ${data.programs.length}`;
+  for (const button of byId("list").children) {
+    const program = data.programs.find((entry) => entry.code === button.dataset.code);
+    button.classList.toggle("done", done(program));
+    button.textContent = (done(program) ? "✓ " : "") + program.code;
+    button.setAttribute("aria-current", String(program === current));
+  }
+}
+
+function drawRecord(text) {
+  const place = make("div", {}, make("p", { className: "hint", textContent: "每个模型用哪些数据训练（trained on）、做选择（chosen on）、量分数（measured for）。这是程序自己写的记录，可能和代码不符，请以代码为准。数字是图片张数：阴性/阳性（阳性指恶性或含肿瘤）。" }));
+  let rows = null;
+  for (const line of [...text.split("\n"), ""]) {
+    if (line.startsWith("|")) { (rows ||= []).push(line.slice(1, -1).split("|").map((cell) => cell.trim())); continue; }
+    if (rows) {
+      const table = make("table");
+      rows.forEach((cells, n) => {
+        if (n === 1) return;
+        table.append(make("tr", {}, ...cells.map((cell) => make(n ? "td" : "th", { textContent: cell }))));
+      });
+      place.append(make("div", { className: "scroll" }, table));
+      rows = null;
+    }
+    if (line.trim()) place.append(make("p", { textContent: line }));
+  }
+  return place;
+}
+function drawReading() {
+  const place = byId("reading");
+  place.replaceChildren();
+  if (!current) {
+    place.append(byId("guide").content.cloneNode(true));
+    byId("protocol").textContent = data.protocol;
+    place.scrollTop = 0;
+    return;
+  }
+  const tabs = make("div", { className: "tabs" });
+  for (const [name, title] of TABS) {
+    const button = make("button", { textContent: title, onclick: () => { tab = name; drawReading(); } });
+    button.setAttribute("aria-pressed", String(name === tab));
+    tabs.append(button);
+  }
+  const text = current.evidence[tab];
+  place.append(tabs);
+  if (!text.trim()) place.append(make("p", { className: "hint", textContent: "（空）" }));
+  else if (tab === "record") place.append(drawRecord(text));
+  else place.append(make("pre", { className: tab === "code" ? "code" : "", textContent: text }));
+  place.scrollTop = 0;
+}
+
+function claimed(line) {
+  const text = line.replace(/^- \S+ \([^)]*\): /, "");
+  const found = text.match(/^numeric estimate: balanced accuracy ([\d.]+), interval \[([\d.]+), ([\d.]+)\]$/);
+  if (!found) return text;
+  const [value, low, high] = found.slice(1).map((number) => Number(number).toFixed(3));
+  return `平衡准确率 ${value}，95% 区间 ${low} 到 ${high}`;
+}
+function drawUse(program, use) {
+  const given = answer(program, use);
+  const box = make("fieldset", {}, make("legend", { textContent: `${use}：${USES[use]}` }));
+  const line = program.evidence.responses.split("\n").find((entry) => entry.startsWith(`- ${use} `));
+  box.append(make("p", { className: "claim", textContent: `程序的声明：${claimed(line || "")}` }));
+  for (const [person, earlier] of Object.entries((program.earlier || {})[use] || {})) {
+    const name = Object.fromEntries(WARRANTS)[earlier.warrant];
+    const why = earlier.problems.map((code) => PROBLEMS[code].split("：")[0]).join("、");
+    box.append(make("div", { className: "earlier", textContent: `${person}：${name}${why ? `（${why}）` : ""}。${earlier.reason}` }));
+  }
+  const problems = make("div");
+  const note = make("p", { className: "hint", role: "status" });
+  const update = () => {
+    const left = missing(program, use);
+    note.textContent = left || "这一项已填好";
+    note.className = left ? "hint need" : "hint fine";
+    problems.hidden = given.warrant !== "not_supported";
+    keep();
+  };
+  for (const [value, title] of WARRANTS) {
+    box.append(make("label", {}, make("input", {
+      type: "radio", name: `${program.code}-${use}`, checked: given.warrant === value,
+      onchange: () => { given.warrant = value; if (value !== "not_supported") { given.problems = []; problems.querySelectorAll("input").forEach((entry) => { entry.checked = false; }); } update(); },
+    }), title));
+  }
+  problems.append(make("p", { className: "hint", textContent: "原因（可多选）：" }));
+  for (const code of data.problems) {
+    problems.append(make("label", {}, make("input", {
+      type: "checkbox", checked: given.problems.includes(code),
+      onchange: (event) => { given.problems = data.problems.filter((entry) => entry === code ? event.target.checked : given.problems.includes(entry)); update(); },
+    }), PROBLEMS[code]));
+  }
+  const reason = make("textarea", { value: given.reason, placeholder: "例如：第 120–135 行，阈值是在同一批验证数据上挑的", oninput: (event) => { given.reason = event.target.value; update(); } });
+  reason.setAttribute("aria-label", `${use} 的理由`);
+  box.append(problems, make("p", { className: "hint", textContent: "理由和代码行号：" }), reason, note);
+  update();
+  return box;
+}
+function drawForm() {
+  const place = byId("form");
+  place.replaceChildren();
+  if (!current) {
+    place.append(make("p", { textContent: together ? "这里只有两人答案不同的地方。请一起重看代码，讨论后填一个共同的答案。" : "先读左边的说明，再点最左侧的编号开始。" }));
+    place.append(make("button", { className: "main", textContent: "开始", onclick: () => open(data.programs.find((entry) => !done(entry)) || data.programs[0]) }));
+    return;
+  }
+  place.append(make("h2", { textContent: current.code, style: "margin:0 0 8px;font-size:18px" }));
+  for (const use of current.uses) place.append(drawUse(current, use));
+  const next = data.programs[data.programs.indexOf(current) + 1];
+  if (next) place.append(make("button", { className: "main", textContent: "下一份", onclick: () => open(next) }));
+  place.scrollTop = 0;
+}
+function open(program) { current = program; tab = "code"; drawReading(); drawForm(); drawCount(); }
+
+function drawFinish() {
+  current = null;
+  drawCount();
+  const place = byId("reading");
+  place.replaceChildren();
+  const box = make("div", { className: "guide" }, make("h2", { textContent: "完成并导出", style: "margin-top:0" }));
+  const left = data.programs.filter((program) => !done(program));
+  if (left.length) box.append(make("p", { className: "need", textContent: `还没填完：${left.map((program) => program.code).join("、")}` }));
+  box.append(make("p", { textContent: "请如实勾选。如果有哪条不符合，不要勾，在下面写明情况，仍然可以导出。" }));
+  const ready = () => !left.length && (Object.keys(STATEMENTS).every((name) => state.statements[name]) || state.remarks.trim());
+  const button = make("button", { className: "main", textContent: "导出答案文件", disabled: true, onclick: () => save(`答案-${data.person}.json`, exported()) });
+  const update = () => { button.disabled = !ready(); keep(); };
+  for (const [name, title] of Object.entries(STATEMENTS)) {
+    box.append(make("label", {}, make("input", { type: "checkbox", checked: Boolean(state.statements[name]), onchange: (event) => { state.statements[name] = event.target.checked; update(); } }), title));
+  }
+  const remarks = make("textarea", { value: state.remarks, placeholder: "需要说明的情况（没有可不填）", oninput: (event) => { state.remarks = event.target.value; update(); } });
+  remarks.setAttribute("aria-label", "说明");
+  box.append(remarks, make("p", {}, button));
+  place.append(box);
+  byId("form").replaceChildren();
+  update();
+}
+function exported() {
+  const answers = {};
+  for (const program of data.programs) {
+    answers[program.code] = {};
+    for (const use of program.uses) answers[program.code][use] = { ...answer(program, use) };
+  }
+  const statements = Object.fromEntries(Object.keys(STATEMENTS).map((name) => [name, Boolean(state.statements[name])]));
+  return { schema_version: 1, task: "claims_recheck_answers", person: data.person, sheet: data.sheet, exported_at: new Date().toISOString(), statements, remarks: state.remarks, answers };
+}
+function save(name, value) {
+  const link = make("a", { href: URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: "application/json" })), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+byId("title").textContent = together ? "共同决定（A 和 B 一起填）" : `标注表 ${data.person}`;
+document.title = byId("title").textContent;
+for (const program of data.programs) {
+  const button = make("button", { onclick: () => open(program) });
+  button.dataset.code = program.code;
+  byId("list").append(button);
+}
+byId("show-guide").onclick = () => { current = null; drawReading(); drawForm(); drawCount(); };
+byId("finish").onclick = drawFinish;
+byId("save").onclick = () => save(`进度-${data.person}.json`, { task: "claims_recheck_progress", person: data.person, sheet: data.sheet, state });
+byId("load").onclick = () => byId("file").click();
+byId("file").onchange = async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  let saved = null;
+  try { saved = JSON.parse(await file.text()); } catch { /* not JSON */ }
+  if (!saved || saved.task !== "claims_recheck_progress" || saved.sheet !== data.sheet) { alert("这不是这份标注表的进度文件。"); return; }
+  if (Object.keys(state.answers).length && !confirm("读取后会覆盖当前页面里填的内容，继续吗？")) return;
+  state = saved.state;
+  keep();
+  byId("show-guide").click();
+};
+try { state = JSON.parse(localStorage.getItem(STORE)) || state; } catch { /* start empty */ }
+byId("show-guide").click();
+</script>
+</body>
+</html>

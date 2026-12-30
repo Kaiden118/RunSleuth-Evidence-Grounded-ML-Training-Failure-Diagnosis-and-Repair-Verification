@@ -64,12 +64,20 @@ tables was tested; the rest is descriptive. The placebo, run for a third of the 
 Asking the auditor to state the evidence a claim needs before judging it gave the fewest
 passes for claims without warrant (39%), but also fewer for those borne out (66%).
 
+Two exploratory analyses, chosen after the results were read, qualify the findings. With the
+code and log, the auditor passed claims with warrant 23 points more often than claims without
+it; with the replication table added, 2 points (change −21 [−35, −8]), while the placebo table
+did not narrow the gap. And claims without warrant were more often materially optimistic
+within the same site (+14 points [4, 25]), but less certainly so within the same site and
+agent (+14 [−3, 31]).
+
 ### Limitations
 
 - There is one auditor, so the results describe Claude Sonnet 5.6, not AI auditors at large.
 - The warrant labels come from two LLM readers. A person checked 30 programs without seeing
   their labels, with some help from AI tools, and agreed with the settled labels on 55 of
   57 claims. These answers replaced an earlier set after both had been compared with the labels.
+  A second check is planned: 40 other programs, two people, each alone and without AI tools.
 - Both tasks are binary medical image classification; other tasks are untested.
 
 ### Reproducing
@@ -84,7 +92,8 @@ The modules in `src/runsleuth`, in order: `claims_task` seals a site and exports
 `claims_agent` lets the agents write programs, `claims_run` runs and scores them,
 `claims_probe` reruns them with new seeds and held-out sites, `claims_review` and
 `claims_labels` label the warrants, `claims_audit` runs the auditor, and `claims_analysis`
-and `claims_supplement` give the results. Each docstring lists the module's commands.
+and `claims_supplement` give the results. `claims_exploratory` holds the analyses chosen
+afterwards and `claims_recheck` the second human check. Each docstring lists the module's commands.
 
 ## Earlier Studies
 

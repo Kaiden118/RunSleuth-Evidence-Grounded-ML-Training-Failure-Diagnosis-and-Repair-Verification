@@ -97,6 +97,7 @@ The modules in `src/runsleuth`, in order: `claims_task` seals a site and exports
 `claims_labels` label the warrants, `claims_audit` runs the auditor, and `claims_analysis`
 and `claims_supplement` give the results. `claims_exploratory` holds the analyses chosen
 afterwards and `claims_recheck` the later human checks. Each docstring lists the module's commands.
+`evaluations/` holds the frozen protocols, the seeds drawn and the held-out diagnosis results.
 
 ## Earlier Studies
 

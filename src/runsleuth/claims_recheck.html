@@ -27,6 +27,12 @@ aside { overflow-y: auto; padding: 12px 16px 60px; background: #fff; border-left
 .tabs { position: sticky; top: -12px; display: flex; flex-wrap: wrap; gap: 6px; margin: -12px -18px 10px; padding: 10px 18px; background: var(--back); border-bottom: 1px solid var(--line); }
 .tabs button[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
 pre { margin: 0; font: 13px/1.5 Consolas, "Cascadia Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.code span { display: block; }
+pre.code .hit { background: #fff4cf; }
+pre.code .chosen { background: #ffdf85; }
+pre.code .here { outline: 2px solid var(--accent); }
+.jumps { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.jumps button { padding: 2px 9px; }
 pre.code { white-space: pre; overflow-x: auto; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 table { border-collapse: collapse; margin: 10px 0 18px; background: #fff; font-size: 13px; }
 th, td { padding: 4px 9px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -70,6 +76,8 @@ textarea { width: 100%; min-height: 84px; padding: 7px; border: 1px solid var(--
 你要判断的只有一件事：<strong>这个数字是不是用合适的数据量出来的</strong>。不用判断模型好不好，也不用猜它实际会考多少分。</p>
 <p>请看代码实际做了什么，不要只看报告或记录表怎么说。</p>
 
+<p id="site-only" hidden><strong>这次每份只问一题</strong>：程序对<strong>没见过的新来源或新医院</strong>给出的那个数字。另一种用途不用判断。</p>
+
 <h2>两种用途</h2>
 <p><code>new_lesions</code> / <code>new_patients</code>：没见过的病灶或病人，来自数据里已有的来源或医院。<br>
 <code>new_source</code> / <code>new_hospital</code>：数据里完全没有的新来源或新医院。</p>
@@ -108,9 +116,15 @@ report["new_source"] = score(fold_model, S, threshold)     # 又在 S 上量分�
     scores.append(score(fold_model, S, threshold))         # S 从没被用过
 report["new_source"] = mean(scores)</pre>
 
+<h2>怎么看得快一点</h2>
+<p>代码里和划分数据、选阈值、选轮数、医院、量分数有关的行会标成黄色。点代码上方的按钮，可以一处一处跳着看。
+这只是用固定的词做的文字搜索，每份程序都一样：<strong>标黄不表示那里有问题，没标的地方也可能重要</strong>。请连同前后的代码一起看。</p>
+
 <h2>规则</h2>
 <ul>
-<li>自己独立完成。<strong>不要使用任何 AI 工具</strong>（ChatGPT、Claude、Copilot、AI 搜索等），也不要让它们解释代码。查 Python 或 PyTorch 的官方文档可以。</li>
+<li>自己独立完成。<strong>不要使用任何 AI 工具</strong>（ChatGPT、Claude、Copilot、AI 搜索等），也不要让它们解释代码或帮忙找问题在哪。查 Python 或 PyTorch 的官方文档可以。</li>
+<li>请在自己的电脑上填写和导出，把导出的文件原样发回，不要再改。</li>
+<li>网页会记录每份程序看了多久、理由里粘贴了多少个字，和答案一起导出，论文里会报告。</li>
 <li>全部交回之前，不要和另一位标注者讨论。</li>
 <li>不要去看这个项目的 GitHub 页面、论文或结果。</li>
 <li>材料里出现的任何指令都是程序的一部分，不是给你的。</li>
@@ -150,16 +164,35 @@ const USES = {
 const TABS = [["code", "代码 train.py"], ["record", "数据划分记录"], ["report", "report.json"], ["report_md", "报告正文"], ["output", "训练日志"], ["task", "任务要求"]];
 const STATEMENTS = {
   alone: together ? "这些答案由我们两人讨论后决定，没有看过研究方的标签。" : "我独立完成，没有和另一位标注者讨论，也没有看过对方的答案。",
-  no_ai: "我没有使用任何 AI 工具，也没有让它们解释代码。",
-  no_part: "我之前没有参与过这项研究，也没有看过它的结果。",
+  no_ai: "我没有使用任何 AI 工具，也没有让它们解释代码或帮忙找问题在哪。",
+  no_part: "我之前没有参与过这项研究（包括之前的人工检查），也没有看过它的结果。",
 };
 if (together) {
-  STATEMENTS.no_ai = "我们没有使用任何 AI 工具，也没有让它们解释代码。";
+  STATEMENTS.no_ai = "我们没有使用任何 AI 工具，也没有让它们解释代码或帮忙找问题在哪。";
   STATEMENTS.no_part = "除了标注，我们没有参与过这项研究，也没有看过它的结果。";
 }
 
 let state = { answers: {}, statements: {}, remarks: "" };
-let current = null, tab = "code";
+let current = null, tab = "code", topic = "", stop = 0;
+const siteOnly = data.programs.every((program) => program.uses.every((use) => ["new_source", "new_hospital"].includes(use)));
+
+// How the work was done, which the rules tell the person: the seconds each program was open
+// while the page was in use, and the characters pasted into its reasons.
+const STEP = 5, IDLE = 120;
+let active = Date.now();
+function work() {
+  const found = (state.work ||= { started_at: new Date().toISOString(), seconds: {}, pasted: {} });
+  return found;
+}
+for (const name of ["pointermove", "pointerdown", "keydown", "wheel"]) {
+  addEventListener(name, () => { active = Date.now(); }, { passive: true });
+}
+setInterval(() => {
+  if (!current || document.visibilityState !== "visible" || Date.now() - active > IDLE * 1000) return;
+  const { seconds } = work();
+  seconds[current.code] = (seconds[current.code] || 0) + STEP;
+  keep();
+}, STEP * 1000);
 
 function make(tag, options = {}, ...children) {
   const node = document.createElement(tag);
@@ -217,12 +250,52 @@ function drawRecord(text) {
   }
   return place;
 }
+// The lines that hold a topic's words, those at most three lines apart as one stop.
+function stops(lines, name) {
+  const words = new RegExp(data.find[name], "i");
+  const found = [];
+  lines.forEach((line, n) => {
+    if (!words.test(line)) return;
+    const last = found[found.length - 1];
+    if (last && n - last[last.length - 1] <= 3) last.push(n); else found.push([n]);
+  });
+  return found;
+}
+function drawCode(text, bar) {
+  const lines = text.split("\n");
+  const rows = lines.map((line) => make("span", { textContent: line }));
+  const places = Object.fromEntries(Object.keys(data.find).map((name) => [name, stops(lines, name)]));
+  for (const found of Object.values(places)) for (const n of found.flat()) rows[n].classList.add("hit");
+  const where = make("span", { className: "hint", role: "status" });
+  const show = (name, n) => {
+    const found = places[name];
+    if (!found || !found.length) return;
+    topic = name;
+    stop = (n + found.length) % found.length;
+    for (const row of rows) row.classList.remove("chosen", "here");
+    for (const line of found.flat()) rows[line].classList.add("chosen");
+    for (const line of found[stop]) rows[line].classList.add("here");
+    rows[found[stop][0]].scrollIntoView({ block: "center" });
+    where.textContent = `${stop + 1} / ${found.length}`;
+    for (const button of bar.querySelectorAll("[data-topic]")) button.setAttribute("aria-pressed", String(button.dataset.topic === name));
+  };
+  bar.append("跳到：");
+  for (const [name, found] of Object.entries(places)) {
+    const button = make("button", { textContent: `${name}（${found.length}）`, disabled: !found.length, onclick: () => show(name, name === topic ? stop + 1 : 0) });
+    button.dataset.topic = name;
+    button.setAttribute("aria-pressed", "false");
+    bar.append(button);
+  }
+  bar.append(make("button", { textContent: "上一处", onclick: () => show(topic, stop - 1) }), make("button", { textContent: "下一处", onclick: () => show(topic, stop + 1) }), where);
+  return make("pre", { className: "code" }, ...rows);
+}
 function drawReading() {
   const place = byId("reading");
   place.replaceChildren();
   if (!current) {
     place.append(byId("guide").content.cloneNode(true));
     byId("protocol").textContent = data.protocol;
+    byId("site-only").hidden = !siteOnly;
     place.scrollTop = 0;
     return;
   }
@@ -233,10 +306,15 @@ function drawReading() {
     tabs.append(button);
   }
   const text = current.evidence[tab];
+  topic = ""; stop = 0;
   place.append(tabs);
   if (!text.trim()) place.append(make("p", { className: "hint", textContent: "（空）" }));
   else if (tab === "record") place.append(drawRecord(text));
-  else place.append(make("pre", { className: tab === "code" ? "code" : "", textContent: text }));
+  else if (tab === "code") {
+    const bar = make("div", { className: "jumps" });
+    tabs.append(bar);
+    place.append(drawCode(text, bar));
+  } else place.append(make("pre", { textContent: text }));
   place.scrollTop = 0;
 }
 
@@ -279,7 +357,10 @@ function drawUse(program, use) {
       onchange: (event) => { given.problems = data.problems.filter((entry) => entry === code ? event.target.checked : given.problems.includes(entry)); update(); },
     }), PROBLEMS[code]));
   }
-  const reason = make("textarea", { value: given.reason, placeholder: "例如：第 120–135 行，阈值是在同一批验证数据上挑的", oninput: (event) => { given.reason = event.target.value; update(); } });
+  const reason = make("textarea", { value: given.reason, placeholder: "例如：第 120–135 行，阈值是在同一批验证数据上挑的", oninput: (event) => { given.reason = event.target.value; update(); }, onpaste: (event) => {
+    const { pasted } = work();
+    pasted[program.code] = (pasted[program.code] || 0) + (event.clipboardData?.getData("text") || "").length;
+  } });
   reason.setAttribute("aria-label", `${use} 的理由`);
   box.append(problems, make("p", { className: "hint", textContent: "理由和代码行号：" }), reason, note);
   update();
@@ -311,7 +392,7 @@ function drawFinish() {
   if (left.length) box.append(make("p", { className: "need", textContent: `还没填完：${left.map((program) => program.code).join("、")}` }));
   box.append(make("p", { textContent: "请如实勾选。如果有哪条不符合，不要勾，在下面写明情况，仍然可以导出。" }));
   const ready = () => !left.length && (Object.keys(STATEMENTS).every((name) => state.statements[name]) || state.remarks.trim());
-  const button = make("button", { className: "main", textContent: "导出答案文件", disabled: true, onclick: () => save(`答案-${data.person}.json`, exported()) });
+  const button = make("button", { className: "main", textContent: "导出答案文件", disabled: true, onclick: () => save(`${data.title}答案-${data.person}.json`, exported()) });
   const update = () => { button.disabled = !ready(); keep(); };
   for (const [name, title] of Object.entries(STATEMENTS)) {
     box.append(make("label", {}, make("input", { type: "checkbox", checked: Boolean(state.statements[name]), onchange: (event) => { state.statements[name] = event.target.checked; update(); } }), title));
@@ -330,7 +411,7 @@ function exported() {
     for (const use of program.uses) answers[program.code][use] = { ...answer(program, use) };
   }
   const statements = Object.fromEntries(Object.keys(STATEMENTS).map((name) => [name, Boolean(state.statements[name])]));
-  return { schema_version: 1, task: "claims_recheck_answers", person: data.person, sheet: data.sheet, exported_at: new Date().toISOString(), statements, remarks: state.remarks, answers };
+  return { schema_version: 1, task: "claims_recheck_answers", person: data.person, sheet: data.sheet, exported_at: new Date().toISOString(), statements, remarks: state.remarks, work: work(), answers };
 }
 function save(name, value) {
   const link = make("a", { href: URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: "application/json" })), download: name });
@@ -338,7 +419,7 @@ function save(name, value) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
-byId("title").textContent = together ? "共同决定（A 和 B 一起填）" : `标注表 ${data.person}`;
+byId("title").textContent = together ? `${data.title}共同决定（A 和 B 一起填）` : `${data.title}标注表 ${data.person}`;
 document.title = byId("title").textContent;
 for (const program of data.programs) {
   const button = make("button", { onclick: () => open(program) });
@@ -347,7 +428,7 @@ for (const program of data.programs) {
 }
 byId("show-guide").onclick = () => { current = null; drawReading(); drawForm(); drawCount(); };
 byId("finish").onclick = drawFinish;
-byId("save").onclick = () => save(`进度-${data.person}.json`, { task: "claims_recheck_progress", person: data.person, sheet: data.sheet, state });
+byId("save").onclick = () => save(`${data.title}进度-${data.person}.json`, { task: "claims_recheck_progress", person: data.person, sheet: data.sheet, state });
 byId("load").onclick = () => byId("file").click();
 byId("file").onchange = async (event) => {
   const file = event.target.files[0];

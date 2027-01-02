@@ -77,7 +77,10 @@ agent (+14 [−3, 31]).
 - The warrant labels come from two LLM readers. A person checked 30 programs without seeing
   their labels, with some help from AI tools, and agreed with the settled labels on 55 of
   57 claims. These answers replaced an earlier set after both had been compared with the labels.
-  A second check is planned: 40 other programs, two people, each alone and without AI tools.
+  A second check, of 40 other programs by two people, was planned without AI tools but made
+  with some help from them; it agreed with the labels on 55 of 80 claims, and on 24 of the 40
+  about the unseen site. A third is planned: that claim in 20 more programs, two new people,
+  no AI tools.
 - Both tasks are binary medical image classification; other tasks are untested.
 
 ### Reproducing
@@ -93,7 +96,8 @@ The modules in `src/runsleuth`, in order: `claims_task` seals a site and exports
 `claims_probe` reruns them with new seeds and held-out sites, `claims_review` and
 `claims_labels` label the warrants, `claims_audit` runs the auditor, and `claims_analysis`
 and `claims_supplement` give the results. `claims_exploratory` holds the analyses chosen
-afterwards and `claims_recheck` the second human check. Each docstring lists the module's commands.
+afterwards and `claims_recheck` the later human checks. Each docstring lists the module's commands.
+`evaluations/` holds the frozen protocols, the seeds drawn and the held-out diagnosis results.
 
 ## Earlier Studies
 
